@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CeylonGo | Your Journey, Our Destination.</title>
+<style>/* CeylonGo design system - tokens + component styles (plain CSS, shared by Next app and static preview) */
+:root {
+  --midnight: #0b1b33;
+  --midnight-700: #13294b;
+  --midnight-500: #1e3a66;
+  --teal: #14c8ba;
+  --teal-deep: #0e8f86;
+  --ivory: #fbf7ee;
+  --ivory-200: #f3eddf;
+  --coral: #ff6b57;
+  --coral-deep: #e4503c;
+  --ink: #0b1b33;
+  --muted: #5b6b82;
+  --line: rgba(11, 27, 51, 0.12);
+  --radius: 18px;
+  --shadow: 0 18px 50px -20px rgba(11, 27, 51, 0.35);
+  --font-display: var(--font-display-var, "Fraunces", Georgia, "Times New Roman", serif);
+  --font-sans: var(--font-sans-var, "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+
+.container { width: min(1160px, 100% - 40px); margin-inline: auto; }
+.section { padding: 88px 0; }
+.eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal-deep); }
+.section-head { max-width: 640px; margin-bottom: 44px; }
+.section-head h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin-top: 10px; }
+.section-head p { margin-top: 14px; color: var(--muted); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; border-radius: 999px; font-weight: 700; font-size: 0.96rem; border: 1.5px solid transparent; cursor: pointer; transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; font-family: inherit; }
+.btn:hover { transform: translateY(-2px); }
+.btn-coral { background: var(--coral); color: #fff; box-shadow: 0 10px 24px -10px var(--coral); }
+.btn-coral:hover { background: var(--coral-deep); }
+.btn-ghost { border-color: rgba(251, 247, 238, 0.4); color: var(--ivory); }
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+.btn-dark { background: var(--midnight); color: var(--ivory); }
+.btn-dark:hover { background: var(--midnight-700); }
+
+/* Header */
+.site-header { position: absolute; inset: 0 0 auto 0; z-index: 20; color: var(--ivory); }
+.nav { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.02em; }
+.logo em { font-style: normal; color: var(--teal); }
+.nav-links { display: flex; align-items: center; gap: 30px; font-size: 0.95rem; font-weight: 600; }
+.nav-links a:hover { color: var(--teal); }
+.nav-toggle { display: none; }
+.nav-burger { display: none; cursor: pointer; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid rgba(251,247,238,.35); }
+.nav-burger span, .nav-burger span::before, .nav-burger span::after { display: block; width: 18px; height: 2px; background: var(--ivory); border-radius: 2px; position: relative; content: ""; }
+.nav-burger span::before { position: absolute; top: -6px; left: 0; }
+.nav-burger span::after { position: absolute; top: 6px; left: 0; }
+
+/* Hero */
+.hero { position: relative; background: radial-gradient(1000px 520px at 85% -10%, rgba(20,200,186,.22), transparent 60%), radial-gradient(700px 420px at -10% 110%, rgba(255,107,87,.16), transparent 60%), var(--midnight); color: var(--ivory); padding: 150px 0 120px; overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(2.6rem, 6.4vw, 4.9rem); font-weight: 600; }
+.hero h1 span { color: var(--teal); font-style: italic; }
+.hero-sub { margin-top: 22px; max-width: 520px; color: rgba(251,247,238,.78); font-size: 1.1rem; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+.route-art { width: 100%; max-width: 460px; justify-self: end; }
+.route-art .path { stroke: var(--teal); stroke-width: 3; fill: none; stroke-dasharray: 2 11; stroke-linecap: round; animation: dash 14s linear infinite; }
+.route-art .ring { fill: none; stroke: rgba(251,247,238,.14); }
+.route-art text { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--ivory); letter-spacing: .08em; }
+@keyframes dash { to { stroke-dashoffset: -260; } }
+
+/* Booking search */
+.search-wrap { position: relative; z-index: 5; margin-top: -64px; }
+.search { background: #fff; border-radius: 24px; box-shadow: var(--shadow); padding: 26px; border: 1px solid var(--line); }
+.search-title { font-weight: 800; margin-bottom: 16px; font-size: 1.02rem; }
+.search-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.span2 { grid-column: span 2; }
+.field label { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.field input, .field select { height: 50px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ivory); font: inherit; color: var(--ink); width: 100%; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(20,200,186,.18); }
+.search .btn { height: 50px; width: 100%; }
+.search-note { margin-top: 12px; font-size: .82rem; color: var(--muted); }
+
+/* Airport band */
+.airport { background: var(--midnight); color: var(--ivory); border-radius: 28px; padding: 56px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; position: relative; overflow: hidden; }
+.airport::after { content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(20,200,186,.35), transparent 70%); }
+.airport h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin: 10px 0 14px; }
+.airport p { color: rgba(251,247,238,.75); max-width: 520px; }
+.airport ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; position: relative; z-index: 1; }
+.airport li { background: rgba(251,247,238,.07); border: 1px solid rgba(251,247,238,.14); border-radius: 16px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; transition: background .2s, transform .2s; }
+.airport li:hover { background: rgba(20,200,186,.14); transform: translateX(4px); }
+.airport li small { color: var(--teal); font-weight: 700; }
+.airport .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+/* Destinations */
+.dest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.dest { position: relative; border-radius: var(--radius); min-height: 220px; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; overflow: hidden; transition: transform .25s ease, box-shadow .25s ease; }
+.dest:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+.dest::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(11,27,51,.72)); }
+.dest > * { position: relative; }
+.dest h3 { font-size: 1.6rem; }
+.dest span { font-size: .9rem; opacity: .85; }
+.dest .go { position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; backdrop-filter: blur(6px); }
+.t1 { background: linear-gradient(135deg, #13294b, #14c8ba); }
+.t2 { background: linear-gradient(135deg, #0e8f86, #1e3a66); }
+.t3 { background: linear-gradient(135deg, #ff6b57, #13294b); }
+.t4 { background: linear-gradient(135deg, #14c8ba, #0b1b33); }
+.t5 { background: linear-gradient(135deg, #e4503c, #1e3a66); }
+.t6 { background: linear-gradient(135deg, #1e3a66, #0e8f86); }
+.demo-note { margin-top: 18px; font-size: .82rem; color: var(--muted); }
+
+/* Vehicles */
+.veh-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.veh { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 12px; transition: transform .25s, box-shadow .25s, border-color .25s; }
+.veh:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--teal); }
+.veh .icon { width: 52px; height: 52px; border-radius: 14px; background: var(--ivory-200); display: grid; place-items: center; color: var(--midnight); }
+.veh h3 { font-size: 1.3rem; }
+.veh p { color: var(--muted); font-size: .9rem; }
+.veh dl { margin: auto 0 0; display: grid; gap: 4px; font-size: .84rem; }
+.veh dt { display: none; }
+.veh dd { margin: 0; font-weight: 700; }
+.pill { display: inline-block; font-size: .72rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(20,200,186,.15); color: var(--teal-deep); width: fit-content; }
+
+/* How it works */
+.how { background: var(--ivory-200); }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: s; position: relative; }
+.step { background: var(--ivory); border-radius: var(--radius); padding: 26px; border: 1px solid var(--line); counter-increment: s; }
+.step::before { content: "0" counter(s); font-family: var(--font-display); font-size: 2.6rem; color: var(--coral); display: block; margin-bottom: 8px; }
+.step h3 { font-size: 1.25rem; margin-bottom: 8px; }
+.step p { color: var(--muted); font-size: .94rem; }
+
+/* Why */
+.why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.why { display: flex; gap: 18px; padding: 26px; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+.why .dot { flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--midnight); color: var(--teal); display: grid; place-items: center; }
+.why h3 { font-size: 1.25rem; margin-bottom: 6px; }
+.why p { color: var(--muted); font-size: .94rem; }
+
+/* Reviews */
+.reviews { background: var(--midnight); color: var(--ivory); }
+.reviews .section-head p { color: rgba(251,247,238,.7); }
+.reviews .eyebrow { color: var(--teal); }
+.empty { border: 1.5px dashed rgba(251,247,238,.28); border-radius: var(--radius); padding: 40px; text-align: center; color: rgba(251,247,238,.78); }
+.empty strong { display: block; font-family: var(--font-display); font-size: 1.4rem; color: var(--ivory); margin-bottom: 8px; }
+
+/* FAQ */
+.faq { max-width: 820px; display: grid; gap: 12px; }
+.faq details { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 4px 22px; transition: border-color .2s; }
+.faq details[open] { border-color: var(--teal); }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 0; font-weight: 700; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.4rem; color: var(--coral); line-height: 1; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq p { padding: 0 0 20px; color: var(--muted); }
+
+/* CTA */
+.cta { background: linear-gradient(120deg, var(--coral), #ff8a6b); color: #fff; border-radius: 28px; padding: 52px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+.cta h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); max-width: 560px; }
+.cta .btn { background: var(--midnight); color: var(--ivory); }
+
+/* Footer */
+.footer { background: var(--midnight); color: rgba(251,247,238,.78); padding: 64px 0 28px; margin-top: 88px; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; }
+.footer .logo { color: var(--ivory); }
+.footer h4 { margin: 0 0 14px; color: var(--ivory); font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; }
+.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.footer a:hover { color: var(--teal); }
+.footer-bottom { margin-top: 44px; padding-top: 22px; border-top: 1px solid rgba(251,247,238,.14); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+/* /book placeholder */
+.page-pad { padding: 140px 0 80px; background: var(--midnight); min-height: 70vh; color: var(--ivory); }
+.summary { margin-top: 24px; background: rgba(251,247,238,.07); border: 1px solid rgba(251,247,238,.16); border-radius: var(--radius); padding: 24px; display: grid; gap: 8px; max-width: 520px; }
+
+/* Responsive */
+@media (max-width: 1020px) {
+  .veh-grid { grid-template-columns: repeat(3, 1fr); }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .search-grid { grid-template-columns: repeat(2, 1fr); }
+  .field.span2 { grid-column: span 2; }
+  .search-grid .btn-wrap { grid-column: span 2; }
+}
+@media (max-width: 820px) {
+  .hero { padding: 120px 0 110px; }
+  .hero-grid, .airport, .footer-grid { grid-template-columns: 1fr; }
+  .route-art { justify-self: start; max-width: 340px; }
+  .dest-grid, .why-grid { grid-template-columns: repeat(2, 1fr); }
+  .airport { padding: 34px 26px; }
+  .nav-burger { display: inline-flex; }
+  .nav-links { position: absolute; top: 76px; left: 20px; right: 20px; flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; background: var(--midnight-700); border-radius: 18px; border: 1px solid rgba(251,247,238,.14); display: none; }
+  .nav-links a { padding: 12px 10px; }
+  .nav-toggle:checked ~ .nav-links { display: flex; }
+}
+@media (max-width: 560px) {
+  .section { padding: 64px 0; }
+  .dest-grid, .why-grid, .veh-grid, .steps { grid-template-columns: 1fr; }
+  .search-grid { grid-template-columns: 1fr; }
+  .field.span2, .search-grid .btn-wrap { grid-column: auto; }
+  .cta { padding: 34px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style></head><body><header class="site-header"><nav class="container nav" aria-label="Main"><a href="/" class="logo" aria-label="CeylonGo home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#14C8BA"></circle><path d="M17 7a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6Z" fill="#0B1B33"></path><circle cx="17" cy="13" r="2.3" fill="#FBF7EE"></circle><path d="M6 27c5-3 8 1 12-1s7-1 10-3" stroke="#FF6B57" stroke-width="2" fill="none" stroke-linecap="round"></path></svg><span>Ceylon<em>Go</em></span></a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu"/><label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span></label><div class="nav-links"><a href="/#how">How it works</a><a href="/#destinations">Destinations</a><a href="/#vehicles">Vehicles</a><a href="/#faq">FAQ</a><a href="/book" class="btn btn-coral">Book your ride</a></div></nav></header><main><section class="hero"><div class="container hero-grid"><div><p class="eyebrow" style="color:var(--teal)">Transport across Sri Lanka</p><h1 style="margin-top:14px">Your Journey, <span>Our Destination.</span></h1><p class="hero-sub">Book reliable transportation for airport transfers, city rides and long-distance journeys across Sri Lanka.</p><div class="hero-cta"><a href="/book" class="btn btn-coral">Book Your Ride</a><a href="/driver/register" class="btn btn-ghost">Become a Driver</a></div></div><svg class="route-art" viewBox="0 0 460 460" role="img" aria-label="Illustration of a journey route between destinations"><circle class="ring" cx="230" cy="230" r="215"></circle><circle class="ring" cx="230" cy="230" r="160"></circle><circle class="ring" cx="230" cy="230" r="105"></circle><path class="path" d="M92 380 C 40 280, 150 250, 190 190 S 300 150, 330 90 S 380 60, 392 70"></path><g><circle cx="92" cy="380" r="11" fill="#FF6B57"></circle><circle cx="92" cy="380" r="22" fill="#FF6B57" opacity=".2"></circle><text x="112" y="386">AIRPORT</text></g><g><circle cx="190" cy="190" r="9" fill="#14C8BA"></circle><text x="208" y="196">STOP</text></g><g><circle cx="392" cy="70" r="11" fill="#FBF7EE"></circle><circle cx="392" cy="70" r="22" fill="#FBF7EE" opacity=".18"></circle><text x="300" y="46">DESTINATION</text></g></svg></div></section><div class="container search-wrap"><form class="search" aria-label="Start a booking" action="/book" method="get"><p class="search-title">Plan your trip</p><div class="search-grid"><div class="field span2"><label for="type">Trip type</label><select id="type" name="type"><option value="airport_pickup" selected="">Airport pickup</option><option value="airport_drop">Airport drop</option><option value="city_to_city">City to city</option><option value="local">Local transport</option><option value="custom">Custom trip</option></select></div><div class="field span2"><label for="pickup">Pickup</label><input id="pickup" type="text" placeholder="e.g. Bandaranaike Airport" required="" name="pickup"/></div><div class="field span2"><label for="dest">Destination</label><input id="dest" type="text" placeholder="e.g. Kandy" required="" name="destination"/></div><div class="field"><label for="date">Date</label><input id="date" type="date" required="" name="date"/></div><div class="field"><label for="time">Time</label><input id="time" type="time" required="" name="time"/></div><div class="field"><label for="pax">Passengers</label><input id="pax" type="number" min="1" max="40" required="" name="passengers" value="2"/></div><div class="field btn-wrap span2"><button type="submit" class="btn btn-coral">See estimate &amp; book</button></div></div><p class="search-note">Location autocomplete and live distance-based estimates arrive with the maps integration.</p></form></div><section id="airport" class="section" style="padding-bottom:0"><div class="container"><div class="airport"><div style="position:relative;z-index:1"><p class="eyebrow" style="color:var(--teal)">Airport transfers</p><h2>Land. Walk out. Your ride is ready.</h2><p>Pre-book pickups and drops for Bandaranaike International Airport and onward to any city in Sri Lanka. Share your flight details when you book so the driver can plan for your arrival.</p><div class="actions"><a href="/book?type=airport_pickup" class="btn btn-coral">Book airport pickup</a><a href="/book?type=airport_drop" class="btn btn-ghost">Book airport drop</a></div></div><ul><li>Airport pickup <small>Arrivals</small></li><li>Airport drop <small>Departures</small></li><li>Airport to any city <small>Island-wide</small></li></ul></div></div></section><section id="destinations" class="section"><div class="container"><div class="section-head"><p class="eyebrow">Popular destinations</p><h2>Where will the road take you?</h2><p>Choose a destination to start a booking with it pre-filled.</p></div><div class="dest-grid"><a href="/book?destination=Colombo" class="dest t1" aria-label="Book a ride to Colombo"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Colombo</h3><span>Capital &amp; business hub</span></a><a href="/book?destination=Kandy" class="dest t2" aria-label="Book a ride to Kandy"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Kandy</h3><span>Hill country gateway</span></a><a href="/book?destination=Galle" class="dest t3" aria-label="Book a ride to Galle"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Galle</h3><span>Fort &amp; southern coast</span></a><a href="/book?destination=Ella" class="dest t4" aria-label="Book a ride to Ella"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Ella</h3><span>Tea trails &amp; train views</span></a><a href="/book?destination=Sigiriya" class="dest t5" aria-label="Book a ride to Sigiriya"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Sigiriya</h3><span>Cultural triangle</span></a><a href="/book?destination=Nuwara%20Eliya" class="dest t6" aria-label="Book a ride to Nuwara Eliya"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Nuwara Eliya</h3><span>Cool-climate highlands</span></a></div><p class="demo-note">Placeholder artwork. Destination photography will be managed from the admin content module.</p></div></section><section id="vehicles" class="section" style="padding-top:0"><div class="container"><div class="section-head"><p class="eyebrow">Vehicle categories</p><h2>The right vehicle for every journey.</h2><p>Estimated fares are calculated from current rates when you enter your route. Availability is confirmed when your booking is assigned.</p></div><div class="veh-grid"><article class="veh"><div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"></path><circle cx="8" cy="13" r=".6"></circle><circle cx="16" cy="13" r=".6"></circle></svg></div><h3>Cars</h3><p>Efficient and comfortable for solo travellers and couples.</p><dl><dt>Passengers</dt><dd>Up to 3 passengers</dd><dt>Luggage</dt><dd>2 suitcases</dd></dl><span class="pill">Estimate at booking</span></article><article class="veh"><div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"></path><circle cx="8" cy="13" r=".6"></circle><circle cx="16" cy="13" r=".6"></circle></svg></div><h3>Vans</h3><p>Space for families and groups with plenty of luggage.</p><dl><dt>Passengers</dt><dd>Up to 8 passengers</dd><dt>Luggage</dt><dd>6 suitcases</dd></dl><span class="pill">Estimate at booking</span></article><article class="veh"><div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"></path><circle cx="8" cy="13" r=".6"></circle><circle cx="16" cy="13" r=".6"></circle></svg></div><h3>SUVs</h3><p>Higher ground clearance for hill roads and longer journeys.</p><dl><dt>Passengers</dt><dd>Up to 5 passengers</dd><dt>Luggage</dt><dd>4 suitcases</dd></dl><span class="pill">Estimate at booking</span></article><article class="veh"><div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"></path><circle cx="8" cy="13" r=".6"></circle><circle cx="16" cy="13" r=".6"></circle></svg></div><h3>Mini buses</h3><p>Weddings, tours and corporate groups travelling together.</p><dl><dt>Passengers</dt><dd>Up to 20 passengers</dd><dt>Luggage</dt><dd>Group luggage</dd></dl><span class="pill">Estimate at booking</span></article><article class="veh"><div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"></path><circle cx="8" cy="13" r=".6"></circle><circle cx="16" cy="13" r=".6"></circle></svg></div><h3>Luxury</h3><p>Premium vehicles for executive and special occasions.</p><dl><dt>Passengers</dt><dd>Up to 3 passengers</dd><dt>Luggage</dt><dd>2 suitcases</dd></dl><span class="pill">Estimate at booking</span></article></div></div></section><section id="how" class="section how"><div class="container"><div class="section-head"><p class="eyebrow">How CeylonGo works</p><h2>From request to arrival in four steps.</h2></div><ol class="steps" style="list-style:none;padding:0;margin:0"><li class="step"><h3>Tell us your trip</h3><p>Choose pickup, destination, date, time and passengers.</p></li><li class="step"><h3>Pick a vehicle</h3><p>See an estimated fare for each category before you confirm.</p></li><li class="step"><h3>We assign a driver</h3><p>An approved driver is matched and confirms your booking.</p></li><li class="step"><h3>Ride and relax</h3><p>Track your booking status from submitted to completed.</p></li></ol></div></section><section class="section"><div class="container"><div class="section-head"><p class="eyebrow">Why choose CeylonGo</p><h2>Built around trust, clarity and care.</h2></div><div class="why-grid"><div class="why"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><div><h3>Verified drivers</h3><p>Every driver is reviewed by our team, with licence and vehicle documents checked, before receiving requests.</p></div></div><div class="why"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><div><h3>Clear estimates</h3><p>Fares are calculated from published rates for your route and vehicle, so you know the estimate up front.</p></div></div><div class="why"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><div><h3>Island-wide coverage</h3><p>Airport transfers, city rides and long-distance journeys from one booking.</p></div></div><div class="why"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><div><h3>Booking you can follow</h3><p>Each booking moves through clear stages, and you are updated at every change.</p></div></div></div></div></section><section class="section reviews"><div class="container"><div class="section-head"><p class="eyebrow">Customer reviews</p><h2>Real riders. Real words.</h2><p>Reviews are collected after completed trips and shown here once they exist. We do not publish made-up testimonials.</p></div><div class="empty"><strong>No reviews yet</strong>Be among the first to ride with CeylonGo and share your experience.</div></div></section><section id="faq" class="section"><div class="container"><div class="section-head"><p class="eyebrow">FAQ</p><h2>Questions, answered.</h2></div><div class="faq"><details><summary>How do I book a ride?</summary><p>Enter your pickup, destination, date and time, choose a vehicle category, and confirm your contact details. You will receive a booking reference.</p></details><details><summary>Is the price shown final?</summary><p>You see an estimate based on distance, vehicle category and any applicable charges. The final fare is confirmed with your booking.</p></details><details><summary>Can I cancel a booking?</summary><p>Yes. Cancellation rules are shown before you confirm and in your account, and depend on how close the trip is.</p></details><details><summary>How do you choose drivers?</summary><p>Only approved, active drivers whose vehicles match your category can receive your request.</p></details><details><summary>Can I pay in cash?</summary><p>Cash is supported. Online payment will be offered when a payment provider is connected.</p></details><details><summary>I want to drive with CeylonGo. What do I need?</summary><p>Register as a driver with your licence and vehicle details. Our team reviews every application before approval.</p></details></div></div></section><section class="container" style="padding-bottom:0"><div class="cta"><h2>Ready when you are. Book your Sri Lankan journey today.</h2><a href="/book" class="btn">Book Your Ride</a></div></section></main><footer class="footer"><div class="container"><div class="footer-grid"><div><a href="/" class="logo" aria-label="CeylonGo home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#14C8BA"></circle><path d="M17 7a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6Z" fill="#0B1B33"></path><circle cx="17" cy="13" r="2.3" fill="#FBF7EE"></circle><path d="M6 27c5-3 8 1 12-1s7-1 10-3" stroke="#FF6B57" stroke-width="2" fill="none" stroke-linecap="round"></path></svg><span>Ceylon<em>Go</em></span></a><p style="margin-top:14px;max-width:320px">Your Journey, Our Destination. Airport transfers, city rides and long-distance travel across Sri Lanka.</p></div><div><h4>Company</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#destinations">Destinations</a></li><li><a href="/#faq">FAQ</a></li></ul></div><div><h4>Travel</h4><ul><li><a href="/book">Book a ride</a></li><li><a href="/#airport">Airport transfers</a></li><li><a href="/#vehicles">Vehicles</a></li></ul></div></div><div class="footer-bottom"><span>© 2026 CeylonGo. All rights reserved.</span><a href="/driver/register">Drive with us</a></div></div></footer></body></html>
