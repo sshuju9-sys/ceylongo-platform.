@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CeylonGo | Your Journey, Our Destination.</title>
+<style>/* CeylonGo design system - tokens + component styles (plain CSS, shared by Next app and static preview) */
+:root {
+  --midnight: #0b1b33;
+  --midnight-700: #13294b;
+  --midnight-500: #1e3a66;
+  --teal: #14c8ba;
+  --teal-deep: #0e8f86;
+  --ivory: #fbf7ee;
+  --ivory-200: #f3eddf;
+  --coral: #ff6b57;
+  --coral-deep: #e4503c;
+  --ink: #0b1b33;
+  --muted: #5b6b82;
+  --line: rgba(11, 27, 51, 0.12);
+  --radius: 18px;
+  --shadow: 0 18px 50px -20px rgba(11, 27, 51, 0.35);
+  --font-display: var(--font-display-var, "Fraunces", Georgia, "Times New Roman", serif);
+  --font-sans: var(--font-sans-var, "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+
+.container { width: min(1160px, 100% - 40px); margin-inline: auto; }
+.section { padding: 88px 0; }
+.eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal-deep); }
+.section-head { max-width: 640px; margin-bottom: 44px; }
+.section-head h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin-top: 10px; }
+.section-head p { margin-top: 14px; color: var(--muted); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; border-radius: 999px; font-weight: 700; font-size: 0.96rem; border: 1.5px solid transparent; cursor: pointer; transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; font-family: inherit; }
+.btn:hover { transform: translateY(-2px); }
+.btn-coral { background: var(--coral); color: #fff; box-shadow: 0 10px 24px -10px var(--coral); }
+.btn-coral:hover { background: var(--coral-deep); }
+.btn-ghost { border-color: rgba(251, 247, 238, 0.4); color: var(--ivory); }
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+.btn-dark { background: var(--midnight); color: var(--ivory); }
+.btn-dark:hover { background: var(--midnight-700); }
+
+/* Header */
+.site-header { position: absolute; inset: 0 0 auto 0; z-index: 20; color: var(--ivory); }
+.nav { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.02em; }
+.logo em { font-style: normal; color: var(--teal); }
+.nav-links { display: flex; align-items: center; gap: 30px; font-size: 0.95rem; font-weight: 600; }
+.nav-links a:hover { color: var(--teal); }
+.nav-toggle { display: none; }
+.nav-burger { display: none; cursor: pointer; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid rgba(251,247,238,.35); }
+.nav-burger span, .nav-burger span::before, .nav-burger span::after { display: block; width: 18px; height: 2px; background: var(--ivory); border-radius: 2px; position: relative; content: ""; }
+.nav-burger span::before { position: absolute; top: -6px; left: 0; }
+.nav-burger span::after { position: absolute; top: 6px; left: 0; }
+
+/* Hero */
+.hero { position: relative; background: radial-gradient(1000px 520px at 85% -10%, rgba(20,200,186,.22), transparent 60%), radial-gradient(700px 420px at -10% 110%, rgba(255,107,87,.16), transparent 60%), var(--midnight); color: var(--ivory); padding: 150px 0 120px; overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(2.6rem, 6.4vw, 4.9rem); font-weight: 600; }
+.hero h1 span { color: var(--teal); font-style: italic; }
+.hero-sub { margin-top: 22px; max-width: 520px; color: rgba(251,247,238,.78); font-size: 1.1rem; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+.route-art { width: 100%; max-width: 460px; justify-self: end; }
+.route-art .path { stroke: var(--teal); stroke-width: 3; fill: none; stroke-dasharray: 2 11; stroke-linecap: round; animation: dash 14s linear infinite; }
+.route-art .ring { fill: none; stroke: rgba(251,247,238,.14); }
+.route-art text { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--ivory); letter-spacing: .08em; }
+@keyframes dash { to { stroke-dashoffset: -260; } }
+
+/* Booking search */
+.search-wrap { position: relative; z-index: 5; margin-top: -64px; }
+.search { background: #fff; border-radius: 24px; box-shadow: var(--shadow); padding: 26px; border: 1px solid var(--line); }
+.search-title { font-weight: 800; margin-bottom: 16px; font-size: 1.02rem; }
+.search-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.span2 { grid-column: span 2; }
+.field label { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.field input, .field select { height: 50px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ivory); font: inherit; color: var(--ink); width: 100%; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(20,200,186,.18); }
+.search .btn { height: 50px; width: 100%; }
+.search-note { margin-top: 12px; font-size: .82rem; color: var(--muted); }
+
+/* Airport band */
+.airport { background: var(--midnight); color: var(--ivory); border-radius: 28px; padding: 56px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; position: relative; overflow: hidden; }
+.airport::after { content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(20,200,186,.35), transparent 70%); }
+.airport h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin: 10px 0 14px; }
+.airport p { color: rgba(251,247,238,.75); max-width: 520px; }
+.airport ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; position: relative; z-index: 1; }
+.airport li { background: rgba(251,247,238,.07); border: 1px solid rgba(251,247,238,.14); border-radius: 16px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; transition: background .2s, transform .2s; }
+.airport li:hover { background: rgba(20,200,186,.14); transform: translateX(4px); }
+.airport li small { color: var(--teal); font-weight: 700; }
+.airport .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+/* Destinations */
+.dest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.dest { position: relative; border-radius: var(--radius); min-height: 220px; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; overflow: hidden; transition: transform .25s ease, box-shadow .25s ease; }
+.dest:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+.dest::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(11,27,51,.72)); }
+.dest > * { position: relative; }
+.dest h3 { font-size: 1.6rem; }
+.dest span { font-size: .9rem; opacity: .85; }
+.dest .go { position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; backdrop-filter: blur(6px); }
+.t1 { background: linear-gradient(135deg, #13294b, #14c8ba); }
+.t2 { background: linear-gradient(135deg, #0e8f86, #1e3a66); }
+.t3 { background: linear-gradient(135deg, #ff6b57, #13294b); }
+.t4 { background: linear-gradient(135deg, #14c8ba, #0b1b33); }
+.t5 { background: linear-gradient(135deg, #e4503c, #1e3a66); }
+.t6 { background: linear-gradient(135deg, #1e3a66, #0e8f86); }
+.demo-note { margin-top: 18px; font-size: .82rem; color: var(--muted); }
+
+/* Vehicles */
+.veh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.veh { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 12px; transition: transform .25s, box-shadow .25s, border-color .25s; }
+.veh:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--teal); }
+.veh .icon { width: 52px; height: 52px; border-radius: 14px; background: var(--ivory-200); display: grid; place-items: center; color: var(--midnight); }
+.veh h3 { font-size: 1.3rem; }
+.veh p { color: var(--muted); font-size: .9rem; }
+.veh dl { margin: auto 0 0; display: grid; gap: 4px; font-size: .84rem; }
+.veh dt { display: none; }
+.veh dd { margin: 0; font-weight: 700; }
+.pill { display: inline-block; font-size: .72rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(20,200,186,.15); color: var(--teal-deep); width: fit-content; }
+
+/* How it works */
+.how { background: var(--ivory-200); }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: s; position: relative; }
+.step { background: var(--ivory); border-radius: var(--radius); padding: 26px; border: 1px solid var(--line); counter-increment: s; }
+.step::before { content: "0" counter(s); font-family: var(--font-display); font-size: 2.6rem; color: var(--coral); display: block; margin-bottom: 8px; }
+.step h3 { font-size: 1.25rem; margin-bottom: 8px; }
+.step p { color: var(--muted); font-size: .94rem; }
+
+/* Why */
+.why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.why { display: flex; gap: 18px; padding: 26px; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+.why .dot { flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--midnight); color: var(--teal); display: grid; place-items: center; }
+.why h3 { font-size: 1.25rem; margin-bottom: 6px; }
+.why p { color: var(--muted); font-size: .94rem; }
+
+/* Reviews */
+.reviews { background: var(--midnight); color: var(--ivory); }
+.reviews .section-head p { color: rgba(251,247,238,.7); }
+.reviews .eyebrow { color: var(--teal); }
+.empty { border: 1.5px dashed rgba(251,247,238,.28); border-radius: var(--radius); padding: 40px; text-align: center; color: rgba(251,247,238,.78); }
+.empty strong { display: block; font-family: var(--font-display); font-size: 1.4rem; color: var(--ivory); margin-bottom: 8px; }
+
+/* FAQ */
+.faq { max-width: 820px; display: grid; gap: 12px; }
+.faq details { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 4px 22px; transition: border-color .2s; }
+.faq details[open] { border-color: var(--teal); }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 0; font-weight: 700; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.4rem; color: var(--coral); line-height: 1; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq p { padding: 0 0 20px; color: var(--muted); }
+
+/* CTA */
+.cta { background: linear-gradient(120deg, var(--coral), #ff8a6b); color: #fff; border-radius: 28px; padding: 52px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+.cta h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); max-width: 560px; }
+.cta .btn { background: var(--midnight); color: var(--ivory); }
+
+/* Footer */
+.footer { background: var(--midnight); color: rgba(251,247,238,.78); padding: 64px 0 28px; margin-top: 88px; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; }
+.footer .logo { color: var(--ivory); }
+.footer h4 { margin: 0 0 14px; color: var(--ivory); font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; }
+.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.footer a:hover { color: var(--teal); }
+.footer-bottom { margin-top: 44px; padding-top: 22px; border-top: 1px solid rgba(251,247,238,.14); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+/* /book placeholder */
+.page-pad { padding: 140px 0 80px; background: var(--midnight); min-height: 70vh; color: var(--ivory); }
+.summary { margin-top: 24px; background: rgba(251,247,238,.07); border: 1px solid rgba(251,247,238,.16); border-radius: var(--radius); padding: 24px; display: grid; gap: 8px; max-width: 520px; }
+
+/* Responsive */
+@media (max-width: 1020px) {
+  .veh-grid { grid-template-columns: repeat(3, 1fr); }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .search-grid { grid-template-columns: repeat(2, 1fr); }
+  .field.span2 { grid-column: span 2; }
+  .search-grid .btn-wrap { grid-column: span 2; }
+}
+@media (max-width: 820px) {
+  .hero { padding: 120px 0 110px; }
+  .hero-grid, .airport, .footer-grid { grid-template-columns: 1fr; }
+  .route-art { justify-self: start; max-width: 340px; }
+  .dest-grid, .why-grid { grid-template-columns: repeat(2, 1fr); }
+  .airport { padding: 34px 26px; }
+  .nav-burger { display: inline-flex; }
+  .nav-links { position: absolute; top: 76px; left: 20px; right: 20px; flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; background: var(--midnight-700); border-radius: 18px; border: 1px solid rgba(251,247,238,.14); display: none; }
+  .nav-links a { padding: 12px 10px; }
+  .nav-toggle:checked ~ .nav-links { display: flex; }
+}
+@media (max-width: 560px) {
+  .section { padding: 64px 0; }
+  .dest-grid, .why-grid, .veh-grid, .steps { grid-template-columns: 1fr; }
+  .search-grid { grid-template-columns: 1fr; }
+  .field.span2, .search-grid .btn-wrap { grid-column: auto; }
+  .cta { padding: 34px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ============================================================ Phase 2: app pages */
+.nav-form { display: contents; }
+.nav-link-btn { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
+.nav-link-btn:hover { color: var(--teal); }
+@media (max-width: 820px) { .nav-link-btn { padding: 12px 10px; text-align: left; width: 100%; } }
+
+.app-hero { background: radial-gradient(800px 360px at 90% -20%, rgba(20,200,186,.2), transparent 60%), var(--midnight); color: var(--ivory); padding: 128px 0 56px; }
+.app-hero h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); font-weight: 600; }
+.app-hero p { margin-top: 10px; color: rgba(251,247,238,.75); max-width: 560px; }
+.app-body { padding: 36px 0 24px; min-height: 52vh; display: grid; gap: 22px; align-content: start; }
+.app-body.wide { width: min(1240px, 100% - 40px); }
+
+.subnav { display: flex; flex-wrap: wrap; gap: 8px; }
+.subnav a { padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: .92rem; border: 1.5px solid var(--line); background: #fff; }
+.subnav a:hover { border-color: var(--teal); }
+.subnav a.active { background: var(--midnight); color: var(--ivory); border-color: var(--midnight); }
+.subnav .subnav-cta { margin-left: auto; background: var(--coral); border-color: var(--coral); color: #fff; }
+
+.panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: grid; gap: 16px; }
+.panel h2 { font-size: 1.4rem; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.narrow-panel { max-width: 560px; }
+.muted-text { color: var(--muted); font-size: .88rem; }
+
+.auth-card { width: min(480px, 100%); margin-inline: auto; background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 30px; box-shadow: var(--shadow); display: grid; gap: 18px; }
+.auth-links { display: grid; gap: 8px; font-size: .92rem; color: var(--muted); }
+.auth-links a { color: var(--teal-deep); font-weight: 700; }
+.auth-links a:hover { text-decoration: underline; }
+
+/* Forms */
+.form-stack { display: grid; gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid-2 .span-2 { grid-column: span 2; }
+.field textarea { padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ivory); font: inherit; color: var(--ink); width: 100%; resize: vertical; }
+.field textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(20,200,186,.18); }
+.field.narrow { max-width: 200px; }
+.field input:disabled { opacity: .65; cursor: not-allowed; }
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: var(--coral-deep); }
+.field-hint { font-size: .8rem; color: var(--muted); }
+.field-error { font-size: .84rem; color: var(--coral-deep); font-weight: 700; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn-teal { background: var(--teal); color: var(--midnight); }
+.btn-teal:hover { background: #10b3a6; }
+.btn-outline { border-color: var(--line); background: #fff; color: var(--ink); }
+.btn-outline:hover { border-color: var(--midnight); }
+.btn-outline-danger { border-color: var(--coral-deep); color: var(--coral-deep); background: #fff; }
+.btn-outline-danger:hover:not(:disabled) { background: var(--coral-deep); color: #fff; }
+.btn-danger { background: var(--coral-deep); color: #fff; }
+.btn-link { background: none; color: var(--teal-deep); padding: 6px 0; }
+.btn-sm { padding: 8px 14px; font-size: .84rem; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.45); border-top-color: currentColor; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.alert { border-radius: 14px; padding: 14px 16px; font-size: .94rem; border: 1px solid transparent; }
+.alert-error { background: #fff0ed; border-color: #ffc9c0; color: #8f2615; }
+.alert-success { background: #e8faf7; border-color: #a6ebe3; color: #0a5d56; }
+.alert-info { background: #eaf1ff; border-color: #c4d6fb; color: #1b3a73; }
+.alert-warn { background: #fff7e0; border-color: #f4dc99; color: #6d5200; }
+
+/* Booking form */
+.booking-form { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 28px; display: grid; gap: 20px; box-shadow: var(--shadow); }
+.stepper { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 26px; font-weight: 700; font-size: .9rem; color: var(--muted); }
+.stepper li { display: flex; align-items: center; gap: 8px; }
+.stepper li.current { color: var(--ink); }
+.stepper li.done { color: var(--teal-deep); }
+.track-dot { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .8rem; background: var(--ivory-200); color: var(--muted); flex: none; }
+.stepper li.current .track-dot, .track li.current .track-dot { background: var(--coral); color: #fff; }
+.stepper li.done .track-dot, .track li.done .track-dot { background: var(--teal); color: var(--midnight); }
+.step-panel { border: 0; padding: 0; margin: 0; display: grid; gap: 16px; min-width: 0; }
+.step-panel[hidden] { display: none; }
+.step-panel legend { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 14px; padding: 0; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.cat-card { position: relative; display: grid; gap: 6px; padding: 16px; border: 1.5px solid var(--line); border-radius: 16px; cursor: pointer; background: var(--ivory); transition: border-color .2s, box-shadow .2s; }
+.cat-card:hover:not(.disabled) { border-color: var(--teal); }
+.cat-card.selected { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(20,200,186,.18); background: #fff; }
+.cat-card.disabled { opacity: .5; cursor: not-allowed; }
+.cat-card input { position: absolute; opacity: 0; inset: 0; cursor: inherit; }
+.cat-card span { font-size: .86rem; color: var(--muted); }
+.cat-card small { font-size: .78rem; font-weight: 700; color: var(--teal-deep); }
+.cat-card .cat-warn { color: var(--coral-deep); }
+.review { background: var(--ivory); border-radius: 16px; padding: 18px 20px; }
+.review h3 { font-size: 1.15rem; margin-bottom: 10px; }
+.review dl, .detail-grid { margin: 0; display: grid; grid-template-columns: 130px 1fr; gap: 8px 16px; font-size: .94rem; }
+.review dt, .detail-grid dt { color: var(--muted); font-weight: 700; }
+.review dd, .detail-grid dd { margin: 0; overflow-wrap: anywhere; }
+.form-actions { justify-content: flex-end; }
+
+/* Dashboard */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 2px; }
+a.stat:hover { border-color: var(--teal); }
+.stat strong { font-family: var(--font-display); font-size: 2.2rem; line-height: 1; }
+.stat span { color: var(--muted); font-size: .86rem; font-weight: 700; }
+.trip-list { display: grid; gap: 12px; }
+.trip-card { display: grid; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--ivory); transition: border-color .2s, transform .2s; }
+.trip-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+.trip-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.trip-ref { font-weight: 800; letter-spacing: .04em; }
+.trip-route { font-weight: 700; }
+.trip-meta { color: var(--muted); font-size: .88rem; }
+.empty-state { display: grid; gap: 14px; justify-items: start; padding: 26px; border: 1.5px dashed var(--line); border-radius: var(--radius); color: var(--muted); background: #fff; }
+.note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.note-list li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--ivory); border-left: 4px solid var(--line); font-size: .92rem; }
+.note-list li.unread { border-left-color: var(--coral); background: #fff4f1; }
+.note-list small { color: var(--muted); }
+.cancel-box { display: grid; gap: 12px; }
+
+/* Badges + tracking */
+.badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: .76rem; font-weight: 800; white-space: nowrap; }
+.badge-info { background: #e3ecff; color: #1b3a73; }
+.badge-warn { background: #fff0c2; color: #6d5200; }
+.badge-good { background: #d9f7f2; color: #0a5d56; }
+.badge-bad { background: #ffe1db; color: #8f2615; }
+.badge-muted { background: var(--ivory-200); color: var(--muted); }
+.track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.track li { display: grid; justify-items: center; gap: 8px; text-align: center; font-size: .8rem; font-weight: 700; color: var(--muted); position: relative; }
+.track li::before { content: ""; position: absolute; top: 14px; right: 50%; width: 100%; height: 2px; background: var(--ivory-200); z-index: 0; }
+.track li:first-child::before { display: none; }
+.track li.done::before, .track li.current::before { background: var(--teal); }
+.track .track-dot { position: relative; z-index: 1; }
+.track li.current, .track li.done { color: var(--ink); }
+@media (max-width: 700px) {
+  .track { grid-template-columns: 1fr; }
+  .track li { grid-template-columns: 28px 1fr; justify-items: start; text-align: left; align-items: center; }
+  .track li::before { display: none; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-2 .span-2 { grid-column: auto; }
+  .review dl, .detail-grid { grid-template-columns: 1fr; gap: 2px; }
+  .review dt, .detail-grid dt { margin-top: 8px; }
+  .booking-form { padding: 20px; }
+  .subnav .subnav-cta { margin-left: 0; }
+}
+
+/* Admin tables */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+.filter-bar input, .filter-bar select { height: 46px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; min-width: 180px; }
+.filter-bar input { flex: 1 1 240px; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 760px; }
+.table th { text-align: left; padding: 14px 16px; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--ivory); }
+.table td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table a:hover { color: var(--teal-deep); text-decoration: underline; }
+
+/* ============================================================ Corridor, Guest Booking & Bilingual UI */
+.btn-lg { padding: 16px 30px; font-size: 1.05rem; min-height: 54px; }
+.booking-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lang-bar { display: inline-flex; gap: 6px; background: var(--ivory); padding: 4px; border-radius: 999px; border: 1px solid var(--line); }
+.lang-btn { border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
+.lang-btn.active { background: var(--midnight); color: var(--ivory); }
+
+.type-card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.type-card { display: grid; gap: 6px; justify-items: start; text-align: left; padding: 18px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--ivory); cursor: pointer; font: inherit; color: var(--ink); transition: border-color .2s, box-shadow .2s, transform .15s; min-height: 118px; }
+.type-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+.type-card.selected { border-color: var(--teal); background: #fff; box-shadow: 0 0 0 4px rgba(20,200,186,.18); }
+.type-icon { font-size: 1.7rem; line-height: 1; }
+.type-card strong { font-size: 1.05rem; }
+.type-card small { color: var(--muted); font-size: .84rem; line-height: 1.35; }
+
+.booking-route-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: start; }
+
+/* LocationPicker */
+.loc-picker { position: relative; }
+.loc-input-wrap { position: relative; display: flex; align-items: center; }
+.loc-input-wrap input { padding-right: 42px; }
+.loc-clear-btn { position: absolute; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--ivory-200); color: var(--ink); font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+.loc-clear-btn:hover { background: var(--coral); color: #fff; }
+.loc-selected-badge { color: var(--teal-deep); font-weight: 700; }
+.loc-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30; background: #fff; border: 1.5px solid var(--teal); border-radius: 14px; box-shadow: var(--shadow); max-height: 310px; overflow-y: auto; padding: 6px; display: grid; gap: 4px; }
+.loc-option { display: grid; gap: 3px; width: 100%; text-align: left; padding: 11px 12px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; font: inherit; color: var(--ink); }
+.loc-option:hover, .loc-option.active { background: var(--ivory); }
+.loc-opt-main { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.loc-opt-ta { color: var(--teal-deep); font-size: .9rem; font-weight: 600; }
+.loc-opt-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .78rem; color: var(--muted); }
+.loc-role-tag { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: .72rem; }
+.loc-role-tag.main { background: rgba(20,200,186,.16); color: var(--teal-deep); }
+.loc-role-tag.nearby { background: var(--ivory-200); color: var(--muted); }
+.loc-status { padding: 14px 12px; font-size: .88rem; color: var(--muted); text-align: center; }
+.loc-status-err { color: var(--coral-deep); font-weight: 700; }
+
+/* Passenger stepper */
+.pax-stepper { display: flex; align-items: center; gap: 8px; max-width: 220px; }
+.pax-stepper input { text-align: center; font-weight: 700; font-size: 1.05rem; }
+.pax-btn { flex: none; width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ivory); font-size: 1.3rem; font-weight: 700; cursor: pointer; color: var(--ink); display: grid; place-items: center; }
+.pax-btn:hover { border-color: var(--teal); background: #fff; }
+
+/* Vehicle illustrations & honest availability */
+.veh-svg { width: 76px; height: 40px; }
+.veh-avail { display: inline-block; width: fit-content; padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+.veh-avail.verified { background: #d9f7f2; color: #0a5d56; }
+.veh-avail.unverified { background: var(--ivory-200); color: var(--muted); }
+
+/* Corridor Map */
+.corridor-map-card { background: var(--ivory); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+.corridor-map-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.corridor-map-head strong { display: block; font-size: .95rem; }
+.corridor-map-head small { display: block; font-size: .78rem; color: var(--muted); }
+.corridor-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+.map-iframe-wrap iframe { width: 100%; height: 320px; border: 0; border-radius: 12px; }
+.corridor-map-meta { display: grid; gap: 4px; font-size: .8rem; }
+
+@media (max-width: 900px) {
+  .type-card-grid { grid-template-columns: 1fr; }
+  .booking-route-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .veh-grid { grid-template-columns: 1fr; }
+}
+</style></head><body><header class="site-header"><nav class="container nav" aria-label="Main"><a href="/" class="logo" aria-label="CeylonGo home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#14C8BA"></circle><path d="M17 7a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6Z" fill="#0B1B33"></path><circle cx="17" cy="13" r="2.3" fill="#FBF7EE"></circle><path d="M6 27c5-3 8 1 12-1s7-1 10-3" stroke="#FF6B57" stroke-width="2" fill="none" stroke-linecap="round"></path></svg><span>Ceylon<em>Go</em></span></a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu"/><label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span></label><div class="nav-links"><a href="/#how">How it works</a><a href="/#destinations">Service area</a><a href="/#vehicles">Vehicles</a><a href="/track">Track booking</a><a href="/book" class="btn btn-coral">Book your ride</a></div></nav></header><main><section class="hero"><div class="container hero-grid"><div><p class="eyebrow" style="color:var(--teal)">Batticaloa – Akkaraipattu &amp; Sri Lanka Airports</p><h1 style="margin-top:14px">Your Journey, <span>Our Destination.</span></h1><p class="hero-sub">Simple airport pickups, airport drops, and local village-to-town travel across the Batticaloa to Akkaraipattu corridor. No account needed.</p><div class="hero-cta"><a href="/book" class="btn btn-coral">Book Your Ride</a><a href="/track" class="btn btn-ghost">Track Booking</a></div></div><svg class="route-art" viewBox="0 0 460 460" role="img" aria-label="Illustration of a journey route between destinations"><circle class="ring" cx="230" cy="230" r="215"></circle><circle class="ring" cx="230" cy="230" r="160"></circle><circle class="ring" cx="230" cy="230" r="105"></circle><path class="path" d="M92 380 C 40 280, 150 250, 190 190 S 300 150, 330 90 S 380 60, 392 70"></path><g><circle cx="92" cy="380" r="11" fill="#FF6B57"></circle><circle cx="92" cy="380" r="22" fill="#FF6B57" opacity=".2"></circle><text x="112" y="386">BATTICALOA</text></g><g><circle cx="190" cy="190" r="9" fill="#14C8BA"></circle><text x="208" y="196">KALMUNAI</text></g><g><circle cx="392" cy="70" r="11" fill="#FBF7EE"></circle><circle cx="392" cy="70" r="22" fill="#FBF7EE" opacity=".18"></circle><text x="280" y="46">AKKARAIPATTU</text></g></svg></div></section><div class="container search-wrap"><form class="search" aria-label="Start a booking" action="/book" method="get"><p class="search-title">Quick start a booking (no login needed)</p><div class="search-grid"><div class="field span2"><label for="type">Booking type</label><select id="type" name="type"><option value="airport_pickup" selected="">Airport Pickup</option><option value="airport_drop">Airport Drop</option><option value="local">Local Travel</option></select></div><div class="field span2"><label for="pickup">Pickup town or village</label><input id="pickup" type="text" placeholder="e.g. Kallady, Kaluwanchikudy" name="pickup"/></div><div class="field span2"><label for="dest">Destination town or village</label><input id="dest" type="text" placeholder="e.g. Kalmunai, Akkaraipattu" name="destination"/></div><div class="field"><label for="date">Date</label><input id="date" type="date" name="date"/></div><div class="field"><label for="time">Time</label><input id="time" type="time" name="time"/></div><div class="field"><label for="pax">Passengers</label><input id="pax" type="number" min="1" max="40" name="passengers" value="2"/></div><div class="field btn-wrap span2"><button type="submit" class="btn btn-coral">Continue to book</button></div></div><p class="search-note">Supports English &amp; தமிழ் search for 88 verified towns, suburbs, and villages from Batticaloa to Akkaraipattu.</p></form></div><section id="airport" class="section" style="padding-bottom:0"><div class="container"><div class="airport"><div style="position:relative;z-index:1"><p class="eyebrow" style="color:var(--teal)">Airport transfers</p><h2>Land. Walk out. Your ride is arranged.</h2><p>Pre-book Airport Pickups and Airport Drops connecting Sri Lankan airports with every verified town and village between Batticaloa and Akkaraipattu.</p><div class="actions"><a href="/book?type=airport_pickup" class="btn btn-coral">Book airport pickup</a><a href="/book?type=airport_drop" class="btn btn-ghost">Book airport drop</a></div></div><ul><li>Airport Pickup <small>From airport to village/town</small></li><li>Airport Drop <small>From village/town to airport</small></li><li>Local Travel <small>Batticaloa – Akkaraipattu</small></li></ul></div></div></section><section id="destinations" class="section"><div class="container"><div class="section-head"><p class="eyebrow">Service corridor</p><h2>Batticaloa to Akkaraipattu — every village covered.</h2><p>Main-route towns and nearby connected villages across Batticaloa and Ampara districts. Choose a hub below or search any village on the booking form.</p></div><div class="dest-grid"><a href="/book?type=local&amp;destination=Batticaloa%20Town" class="dest t1" aria-label="Book a ride to Batticaloa Town"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Batticaloa Town</h3><span>Manmunai North · Main route</span></a><a href="/book?type=local&amp;destination=Kattankudy" class="dest t2" aria-label="Book a ride to Kattankudy"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Kattankudy</h3><span>Kattankudy · Main route</span></a><a href="/book?type=local&amp;destination=Arayampathy" class="dest t3" aria-label="Book a ride to Arayampathy"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Arayampathy</h3><span>Manmunai Pattu · Main route</span></a><a href="/book?type=local&amp;destination=Kaluwanchikudy" class="dest t4" aria-label="Book a ride to Kaluwanchikudy"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Kaluwanchikudy</h3><span>Manmunai South &amp; Eruvil · Main route</span></a><a href="/book?type=local&amp;destination=Kalmunai" class="dest t5" aria-label="Book a ride to Kalmunai"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Kalmunai</h3><span>Ampara District · Main route</span></a><a href="/book?type=local&amp;destination=Akkaraipattu" class="dest t6" aria-label="Book a ride to Akkaraipattu"><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span><h3>Akkaraipattu</h3><span>Akkaraipattu · Main route</span></a></div><p class="demo-note">Also serving Urani, Arasady, Kallady, Onthachchimadam, Koddaikallar, Periyakallar, Pandiruppu, Maruthamunai, Sainthamaruthu, Karaitivu, Nintavur, Oluvil, Addalaichenai, and 60+ surrounding villages.</p></div></section><section id="vehicles" class="section" style="padding-top:0"><div class="container"><div class="section-head"><p class="eyebrow">Vehicle categories</p><h2>The right vehicle for every journey.</h2><p>Select the vehicle type you need when requesting a ride. Availability is verified and confirmed by our dispatch team before your trip is locked in.</p></div><div class="veh-grid"><article class="veh"><div class="icon"><svg viewBox="0 0 88 46" class="veh-svg" aria-hidden="true"><path d="M10 34v-7l9-3 11-11h24l12 10 10 3v8H10Z" fill="#0B1B33"></path><path d="M31 16h12v8H23l8-8Z" fill="#14C8BA"></path><path d="M46 16h8l9 8H46v-8Z" fill="#FBF7EE"></path><circle cx="25" cy="35" r="6" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle><circle cx="63" cy="35" r="6" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle></svg></div><h3>Car</h3><p>Efficient and comfortable for solo travellers and couples.</p><dl><dt>Passengers</dt><dd>Up to 3 passengers</dd><dt>Luggage</dt><dd>2 suitcases</dd></dl><span class="pill">Verified at assignment</span></article><article class="veh"><div class="icon"><svg viewBox="0 0 88 46" class="veh-svg" aria-hidden="true"><path d="M12 34V18l9-8h34l14 10v14H12Z" fill="#0B1B33"></path><rect x="18" y="15" width="14" height="8" rx="2" fill="#14C8BA"></rect><rect x="35" y="15" width="14" height="8" rx="2" fill="#14C8BA"></rect><path d="M52 15h10l7 8H52v-8Z" fill="#FBF7EE"></path><circle cx="24" cy="35" r="6" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle><circle cx="64" cy="35" r="6" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle></svg></div><h3>Mini Van</h3><p>Compact van for small families and village-to-town trips.</p><dl><dt>Passengers</dt><dd>Up to 5 passengers</dd><dt>Luggage</dt><dd>4 suitcases</dd></dl><span class="pill">Verified at assignment</span></article><article class="veh"><div class="icon"><svg viewBox="0 0 88 46" class="veh-svg" aria-hidden="true"><path d="M8 34V14l6-4h48l14 12v12H8Z" fill="#0B1B33"></path><rect x="18" y="15" width="14" height="8" rx="2" fill="#14C8BA"></rect><rect x="35" y="15" width="14" height="8" rx="2" fill="#14C8BA"></rect><path d="M52 15h10l7 8H52v-8Z" fill="#FBF7EE"></path><circle cx="24" cy="35" r="6" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle><circle cx="64" cy="35" r="6" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle></svg></div><h3>Van</h3><p>Space for families and groups with plenty of luggage.</p><dl><dt>Passengers</dt><dd>Up to 8 passengers</dd><dt>Luggage</dt><dd>6 suitcases</dd></dl><span class="pill">Verified at assignment</span></article><article class="veh"><div class="icon"><svg viewBox="0 0 88 46" class="veh-svg" aria-hidden="true"><path d="M10 33v-9l8-2 10-10h28l12 10 8 2v9H10Z" fill="#0B1B33"></path><path d="M29 14h13v8H22l7-8Z" fill="#14C8BA"></path><path d="M45 14h10l8 8H45v-8Z" fill="#FBF7EE"></path><circle cx="24" cy="35" r="6.5" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle><circle cx="64" cy="35" r="6.5" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle></svg></div><h3>SUV</h3><p>Higher ground clearance for longer island transfers.</p><dl><dt>Passengers</dt><dd>Up to 5 passengers</dd><dt>Luggage</dt><dd>4 suitcases</dd></dl><span class="pill">Verified at assignment</span></article><article class="veh"><div class="icon"><svg viewBox="0 0 88 46" class="veh-svg" aria-hidden="true"><rect x="6" y="10" width="74" height="24" rx="6" fill="#0B1B33"></rect><rect x="12" y="14" width="12" height="9" rx="2" fill="#14C8BA"></rect><rect x="27" y="14" width="12" height="9" rx="2" fill="#14C8BA"></rect><rect x="42" y="14" width="12" height="9" rx="2" fill="#14C8BA"></rect><rect x="57" y="14" width="17" height="10" rx="2" fill="#FBF7EE"></rect><circle cx="22" cy="36" r="6" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle><circle cx="64" cy="36" r="6" fill="#FF6B57" stroke="#FBF7EE" stroke-width="2"></circle></svg></div><h3>Mini Bus</h3><p>Weddings, tours and group travel across the corridor.</p><dl><dt>Passengers</dt><dd>Up to 20 passengers</dd><dt>Luggage</dt><dd>Group luggage</dd></dl><span class="pill">Verified at assignment</span></article><article class="veh"><div class="icon"><svg viewBox="0 0 88 46" class="veh-svg" aria-hidden="true"><path d="M10 34v-7l9-3 11-11h24l12 10 10 3v8H10Z" fill="#13294B"></path><path d="M31 16h12v8H23l8-8Z" fill="#14C8BA"></path><path d="M46 16h8l9 8H46v-8Z" fill="#FBF7EE"></path><circle cx="25" cy="35" r="6" fill="#14C8BA" stroke="#FBF7EE" stroke-width="2"></circle><circle cx="63" cy="35" r="6" fill="#14C8BA" stroke="#FBF7EE" stroke-width="2"></circle></svg></div><h3>Luxury</h3><p>Executive vehicles for special journeys.</p><dl><dt>Passengers</dt><dd>Up to 3 passengers</dd><dt>Luggage</dt><dd>2 suitcases</dd></dl><span class="pill">Verified at assignment</span></article></div></div></section><section id="how" class="section how"><div class="container"><div class="section-head"><p class="eyebrow">How CeylonGo works</p><h2>From request to arrival in four clear steps.</h2></div><ol class="steps" style="list-style:none;padding:0;margin:0"><li class="step"><h3>Choose trip &amp; villages</h3><p>Select Airport Pickup, Airport Drop, or Local Travel across Batticaloa to Akkaraipattu.</p></li><li class="step"><h3>Pick vehicle &amp; details</h3><p>Choose passenger count, vehicle category, travel date/time, and enter your name and phone.</p></li><li class="step"><h3>Team verifies availability</h3><p>No account needed. Our dispatch team checks verified driver &amp; vehicle availability before confirming.</p></li><li class="step"><h3>Track your booking</h3><p>Use your CG-xxxxxx booking reference and phone number any time to follow trip status.</p></li></ol></div></section><section class="section"><div class="container"><div class="section-head"><p class="eyebrow">Why choose CeylonGo</p><h2>Built around trust, clarity and local reach.</h2></div><div class="why-grid"><div class="why"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><div><h3>Complete corridor coverage</h3><p>88 verified towns, villages, suburbs, and junctions between Batticaloa and Akkaraipattu in English and Tamil.</p></div></div><div class="why"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><div><h3>No customer account needed</h3><p>Book directly in seconds with just your name and phone number — no email, password, or OTP required.</p></div></div><div class="why"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><div><h3>Verified drivers &amp; vehicles</h3><p>Bookings are only confirmed after our team verifies and assigns an approved driver and vehicle.</p></div></div><div class="why"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><div><h3>Simple phone tracking</h3><p>Check your request status from Pending Assignment through Confirmed and Completed.</p></div></div></div></div></section><section class="section reviews"><div class="container"><div class="section-head"><p class="eyebrow">Customer reviews</p><h2>Real riders. Real words.</h2><p>Reviews are collected after completed trips and shown here once they exist. We do not publish made-up testimonials.</p></div><div class="empty"><strong>No reviews yet</strong>Be among the first to ride with CeylonGo and share your experience.</div></div></section><section id="faq" class="section"><div class="container"><div class="section-head"><p class="eyebrow">FAQ</p><h2>Questions, answered.</h2></div><div class="faq"><details><summary>Do I need an account to book a ride?</summary><p>No. Just choose your trip type, pickup and destination, vehicle category, and enter your name and phone number.</p></details><details><summary>Is my booking confirmed immediately when I submit?</summary><p>No. Every request starts as Pending Assignment. Our team verifies driver and vehicle availability and confirms your booking.</p></details><details><summary>Which areas do you cover for Local Travel?</summary><p>We cover verified towns, villages, and connected settlements along the Batticaloa to Akkaraipattu corridor, including Kallady, Kattankudy, Arayampathy, Kaluwanchikudy, Onthachchimadam, Koddaikallar, Periyakallar, Maruthamunai, Kalmunai, Sainthamaruthu, Karaitivu, Nintavur, Oluvil, Addalaichenai, and Akkaraipattu.</p></details><details><summary>Can I search locations in Tamil?</summary><p>Yes. Type 2 or more letters in Tamil or English on the booking page to find your town or village.</p></details><details><summary>How do I check my booking status?</summary><p>Visit the Track Booking page and enter your CG-xxxxxx reference number and the phone number used when booking.</p></details></div></div></section><section class="container" style="padding-bottom:0"><div class="cta"><h2>Ready when you are. Request your CeylonGo ride in under a minute.</h2><a href="/book" class="btn">Book Your Ride</a></div></section></main><footer class="footer"><div class="container"><div class="footer-grid"><div><a href="/" class="logo" aria-label="CeylonGo home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#14C8BA"></circle><path d="M17 7a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6Z" fill="#0B1B33"></path><circle cx="17" cy="13" r="2.3" fill="#FBF7EE"></circle><path d="M6 27c5-3 8 1 12-1s7-1 10-3" stroke="#FF6B57" stroke-width="2" fill="none" stroke-linecap="round"></path></svg><span>Ceylon<em>Go</em></span></a><p style="margin-top:14px;max-width:320px">Your Journey, Our Destination. Airport transfers and Batticaloa–Akkaraipattu corridor travel.</p></div><div><h4>Travel</h4><ul><li><a href="/book">Book a ride</a></li><li><a href="/track">Track booking</a></li><li><a href="/#airport">Airport transfers</a></li></ul></div><div><h4>Corridor</h4><ul><li><a href="/#destinations">Service area</a></li><li><a href="/#vehicles">Vehicles</a></li><li><a href="/#faq">FAQ</a></li></ul></div></div><div class="footer-bottom"><span>© 2026 CeylonGo. All rights reserved.</span><a href="/track">Track a booking</a></div></div></footer></body></html>
