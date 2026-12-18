@@ -18,6 +18,7 @@ const links = [
   { href: "/#how", label: "How it works" },
   { href: "/#destinations", label: "Service area" },
   { href: "/#vehicles", label: "Vehicles" },
+  { href: "/about", label: "About" },
   { href: "/track", label: "Track booking" },
 ];
 
