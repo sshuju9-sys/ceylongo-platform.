@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { WhatsAppContact } from "@/components/site/WhatsAppContact";
 import "./globals.css";
 import "@/styles/ceylongo.css";
 
@@ -22,7 +23,10 @@ export const viewport: Viewport = { themeColor: "#0B1B33", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <WhatsAppContact variant="floating" />
+      </body>
     </html>
   );
 }

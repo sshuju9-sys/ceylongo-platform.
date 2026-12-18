@@ -1,3 +1,5 @@
+import { WhatsAppContact } from "./WhatsAppContact";
+
 export function Logo() {
   return (
     <a href="/" className="logo" aria-label="CeylonGo home">
@@ -42,6 +44,7 @@ export function Header({ user = null }: { user?: HeaderUser | null }) {
               {l.label}
             </a>
           ))}
+          <WhatsAppContact variant="header" />
           {user?.isAdmin && (
             <>
               <a href="/admin">Admin</a>

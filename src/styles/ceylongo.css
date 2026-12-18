@@ -419,3 +419,36 @@ a.stat:hover { border-color: var(--teal); }
 @media (max-width: 560px) {
   .veh-grid { grid-template-columns: 1fr; }
 }
+
+/* WhatsApp contact chooser */
+.whatsapp-contact { position: relative; }
+.whatsapp-contact summary { list-style: none; cursor: pointer; }
+.whatsapp-contact summary::-webkit-details-marker { display: none; }
+.whatsapp-contact-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; font: inherit; font-weight: 700; }
+.whatsapp-contact-trigger svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.whatsapp-contact--header .whatsapp-contact-trigger { padding: 12px 16px; border-radius: 999px; background: var(--teal); color: var(--midnight); white-space: nowrap; }
+.whatsapp-contact--header .whatsapp-contact-trigger:hover { background: #35d7ca; }
+.whatsapp-contact-options { position: absolute; z-index: 45; display: grid; gap: 6px; min-width: 220px; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: var(--shadow); color: var(--ink); }
+.whatsapp-contact-options a { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; }
+.whatsapp-contact-options a:hover { background: var(--ivory); color: var(--teal-deep); }
+.whatsapp-contact-options span { color: var(--muted); font-size: .78rem; }
+.whatsapp-contact-options strong { font-size: .95rem; }
+.whatsapp-contact--header .whatsapp-contact-options { top: calc(100% + 8px); right: 0; }
+.whatsapp-contact--booking { margin: 0 0 20px; }
+.whatsapp-contact--booking .whatsapp-contact-trigger { padding: 12px 18px; border-radius: 12px; background: #fff; border: 1.5px solid var(--teal-deep); color: var(--teal-deep); }
+.whatsapp-contact--booking .whatsapp-contact-trigger:hover { background: #e9fbf8; }
+.whatsapp-contact--booking .whatsapp-contact-options { top: calc(100% + 8px); left: 0; }
+.whatsapp-contact--floating { position: fixed; right: 24px; bottom: 24px; z-index: 40; }
+.whatsapp-contact--floating .whatsapp-contact-trigger { min-height: 56px; padding: 14px 18px; border-radius: 999px; background: #20c56a; color: #fff; box-shadow: 0 8px 26px rgba(11, 27, 51, .28); }
+.whatsapp-contact--floating .whatsapp-contact-trigger:hover { background: #18a956; transform: translateY(-2px); }
+.whatsapp-contact--floating .whatsapp-contact-trigger svg { width: 24px; height: 24px; }
+.whatsapp-contact--floating .whatsapp-contact-options { right: 0; bottom: calc(100% + 10px); }
+@media (max-width: 820px) {
+  .whatsapp-contact--header .whatsapp-contact-trigger { justify-content: flex-start; width: 100%; padding: 12px 10px; border-radius: 10px; background: transparent; color: inherit; }
+  .whatsapp-contact--header .whatsapp-contact-trigger:hover { background: rgba(251,247,238,.08); color: var(--teal); }
+  .whatsapp-contact--header .whatsapp-contact-options { position: static; min-width: 0; margin: 0 8px 8px; }
+}
+@media (max-width: 560px) {
+  .whatsapp-contact--floating { right: 16px; bottom: 16px; }
+  .whatsapp-contact--floating .whatsapp-contact-trigger { min-height: 52px; padding: 12px 15px; }
+}
