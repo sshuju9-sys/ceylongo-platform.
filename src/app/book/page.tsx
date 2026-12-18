@@ -9,7 +9,6 @@ import { colomboToday } from "@/lib/booking";
 import { getActiveAirports } from "@/lib/locations/provider";
 import { customerBookingTypeValues } from "@/lib/validation";
 import type { CustomerBookingType, VehicleCategoryOption } from "@/lib/types";
-import { WhatsAppContact } from "@/components/site/WhatsAppContact";
 
 export const metadata: Metadata = { title: "Book a ride" };
 export const dynamic = "force-dynamic";
@@ -22,7 +21,6 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     return (
       <AppShell title="Book your ride">
         <Alert tone="warn">Booking is not available yet: Supabase has not been configured. See docs/PHASE2_SETUP.md.</Alert>
-        <WhatsAppContact variant="booking" />
       </AppShell>
     );
   }
@@ -90,7 +88,6 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
       subtitle="Simple booking without creating an account. Serving Batticaloa to Akkaraipattu & Sri Lanka airports."
       wide
     >
-      <WhatsAppContact variant="booking" />
       {migrationPending && (
         <Alert tone="warn">
           Database setup notice: the latest SQL migrations (<code>20261217000001</code> &amp; <code>20261217000002</code>) must be applied in Supabase before guest bookings can be submitted.

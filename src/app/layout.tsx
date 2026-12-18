@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
         {children}
-        <WhatsAppContact variant="floating" />
+        <WhatsAppContact />
       </body>
     </html>
   );
