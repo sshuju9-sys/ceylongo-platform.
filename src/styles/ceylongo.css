@@ -483,3 +483,103 @@ a.stat:hover { border-color: var(--teal); }
   .about-principles { grid-template-columns: 1fr; }
   .about-principle { min-height: 205px; padding: 24px; }
 }
+
+/* Driver partner application */
+.driver-register-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .7fr); gap: 22px; align-items: start; }
+.driver-registration-card, .driver-status-card { padding: clamp(20px, 4vw, 36px); border: 1px solid var(--line); border-radius: 24px; background: #fff; box-shadow: 0 12px 36px -28px rgba(11, 27, 51, .4); }
+.driver-registration-form { display: grid; gap: 26px; }
+.driver-registration-form section[hidden] { display: none; }
+.driver-stepper { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 30px; padding: 0; counter-reset: driver-step; }
+.driver-stepper li { position: relative; min-width: 0; }
+.driver-stepper li:not(:last-child)::after { content: ""; position: absolute; top: 16px; left: 36px; right: -10px; height: 2px; background: var(--line); }
+.driver-stepper li.done:not(:last-child)::after { background: var(--teal); }
+.driver-stepper button { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .82rem; font-weight: 700; text-align: left; }
+.driver-stepper button span { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: #fff; }
+.driver-stepper .current button { color: var(--ink); }
+.driver-stepper .current button span { border-color: var(--coral); background: var(--coral); color: #fff; }
+.driver-stepper .done button span { border-color: var(--teal); background: var(--teal); color: var(--midnight); }
+.driver-form-heading { display: flex; align-items: flex-start; gap: 14px; margin: 6px 0 18px; }
+.driver-form-heading:not(:first-child) { margin-top: 30px; }
+.driver-form-heading > span { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--ivory-200); color: var(--teal-deep); font-weight: 800; font-size: .82rem; }
+.driver-form-heading h2 { font-size: 1.5rem; }
+.driver-form-heading p { margin-top: 5px; color: var(--muted); font-size: .9rem; }
+.driver-registration-card .field input, .driver-registration-card .field select { background: #fcfbf8; }
+.driver-step-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 24px; }
+.driver-step-actions .btn { min-height: 48px; }
+.driver-file-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.driver-upload { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 8px; min-width: 0; padding: 14px; border: 1.5px dashed rgba(11, 27, 51, .2); border-radius: 16px; background: #fcfbf8; transition: border-color .2s, background .2s; }
+.driver-upload:focus-within, .driver-upload:hover { border-color: var(--teal-deep); background: #fff; }
+.driver-upload.has-error { border-color: var(--coral-deep); }
+.driver-upload label { display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; min-width: 0; cursor: pointer; }
+.driver-upload-icon { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: rgba(20, 200, 186, .14); color: var(--teal-deep); font-size: 1.25rem; }
+.driver-upload label strong { overflow-wrap: anywhere; font-size: .87rem; }
+.driver-upload label strong em, .driver-upload label strong small { display: inline-block; margin-left: 6px; color: var(--coral-deep); font-family: var(--font-sans); font-size: .66rem; font-style: normal; font-weight: 800; text-transform: uppercase; }
+.driver-upload label strong small { color: var(--muted); }
+.driver-upload label > span:last-child { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.driver-upload input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.driver-upload-preview { grid-column: 1 / -1; width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; }
+.driver-file-meta, .driver-upload .field-error, .driver-upload-progress { grid-column: 1 / -1; font-size: .76rem; }
+.driver-upload-progress { height: 5px; overflow: hidden; border-radius: 8px; background: var(--ivory-200); }
+.driver-upload-progress span { display: block; height: 100%; border-radius: inherit; background: var(--teal-deep); transition: width .15s ease; }
+.driver-upload-status { display: grid; gap: 7px; padding: 14px; border-radius: 12px; background: var(--ivory); color: var(--ink); font-size: .86rem; }
+.driver-upload-status progress { width: 100%; height: 8px; accent-color: var(--teal-deep); }
+.driver-upload-status span { color: var(--muted); font-size: .8rem; }
+.driver-privacy-note { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #e8faf7; color: #0a5d56; font-size: .83rem; }
+.driver-choice-group { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.driver-choice-group legend { width: 100%; margin-bottom: 4px; font-size: .94rem; font-weight: 800; }
+.driver-choice-group legend span { margin-left: 7px; color: var(--muted); font-size: .77rem; font-weight: 500; }
+.driver-choice-group > label, .driver-days label, .driver-confirmation { display: flex; align-items: flex-start; gap: 10px; color: var(--ink); font-size: .9rem; }
+.driver-choice-group input[type="checkbox"], .driver-confirmation input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--teal-deep); }
+.driver-days { display: flex; flex-wrap: wrap; gap: 10px; }
+.driver-days label { align-items: center; padding: 8px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fcfbf8; font-size: .81rem; }
+.driver-days input { accent-color: var(--teal-deep); }
+.driver-confirmation { margin-top: 4px; }
+.driver-confirmation a { color: var(--teal-deep); font-weight: 700; text-decoration: underline; }
+.driver-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.driver-register-aside { position: sticky; top: 24px; display: grid; gap: 18px; padding: 28px; border-radius: 22px; background: radial-gradient(400px 260px at 100% 0, rgba(20, 200, 186, .22), transparent 70%), var(--midnight); color: var(--ivory); }
+.driver-register-aside .eyebrow { color: var(--teal); }
+.driver-register-aside h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.driver-register-aside > p:not(.eyebrow) { color: rgba(251, 247, 238, .74); font-size: .93rem; }
+.driver-register-aside ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.driver-register-aside li { display: flex; align-items: center; gap: 12px; color: rgba(251, 247, 238, .9); font-size: .88rem; }
+.driver-register-aside li span { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: rgba(20, 200, 186, .16); color: var(--teal); font-size: .75rem; font-weight: 800; }
+.driver-register-aside-note { padding-top: 14px; border-top: 1px solid rgba(251, 247, 238, .16); font-size: .8rem !important; }
+.driver-status-link { margin: 20px 0 0; color: var(--muted); text-align: center; font-size: .9rem; }
+.driver-status-link a { color: var(--teal-deep); font-weight: 800; text-decoration: underline; }
+.driver-success { display: grid; justify-items: start; gap: 18px; padding: clamp(22px, 4vw, 38px); border: 1px solid rgba(20, 200, 186, .35); border-radius: 20px; background: linear-gradient(140deg, #fff, #f0fbf8); }
+.driver-success-mark { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--teal); color: var(--midnight); font-size: 1.6rem; font-weight: 900; }
+.driver-success h2 { max-width: 700px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.driver-reference, .driver-access-code { display: grid; gap: 5px; width: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.driver-reference span, .driver-access-code small { color: var(--muted); font-size: .82rem; }
+.driver-reference strong { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: .06em; }
+.driver-access-code code { overflow-wrap: anywhere; padding: 10px; border-radius: 8px; background: var(--ivory); font-size: .82rem; }
+.driver-status-card { display: grid; gap: 20px; }
+.driver-status-result { display: grid; justify-items: start; gap: 10px; padding: 16px; border-radius: 14px; background: var(--ivory); }
+.driver-admin-grid { display: grid; gap: 20px; }
+.driver-detail-list { display: grid; grid-template-columns: minmax(130px, .45fr) 1fr; gap: 10px 20px; margin: 0; }
+.driver-detail-list dt { color: var(--muted); font-size: .84rem; }
+.driver-detail-list dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.driver-detail-list a { text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 3px; }
+.driver-file-list { display: grid; }
+.driver-file-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.driver-file-row:last-child { border-bottom: 0; }
+.driver-file-row > div { display: grid; min-width: 0; gap: 3px; }
+.driver-file-row strong { font-size: .9rem; }
+.driver-file-row small { color: var(--muted); overflow-wrap: anywhere; }
+.driver-admin-review { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  .driver-register-layout { grid-template-columns: 1fr; }
+  .driver-register-aside { position: static; }
+}
+@media (max-width: 560px) {
+  .driver-registration-card, .driver-status-card { padding: 18px; border-radius: 18px; }
+  .driver-stepper { gap: 3px; }
+  .driver-stepper button { flex-direction: column; align-items: flex-start; gap: 5px; font-size: .7rem; }
+  .driver-stepper li:not(:last-child)::after { top: 16px; left: 30px; right: -3px; }
+  .driver-file-grid { grid-template-columns: 1fr; }
+  .driver-step-actions { align-items: stretch; flex-direction: column-reverse; }
+  .driver-step-actions .btn { width: 100%; }
+  .driver-detail-list { grid-template-columns: 1fr; gap: 2px; }
+  .driver-detail-list dd { margin-bottom: 8px; }
+  .driver-file-row { align-items: flex-start; flex-direction: column; }
+}

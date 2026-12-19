@@ -19,6 +19,7 @@ const links = [
   { href: "/#destinations", label: "Service area" },
   { href: "/#vehicles", label: "Vehicles" },
   { href: "/about", label: "About" },
+  { href: "/driver-register", label: "Drive with us" },
   { href: "/track", label: "Track booking" },
 ];
 

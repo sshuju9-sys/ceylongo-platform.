@@ -14,16 +14,21 @@ Copy `.env.example` to `.env.local` and fill in:
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Anon key. Safe in the browser because every table has Row Level Security |
 | `NEXT_PUBLIC_SITE_URL` | recommended | e.g. `http://localhost:3000`, later your Vercel URL. Used in email links |
-| `SUPABASE_SERVICE_ROLE_KEY` | no | Not used in Phase 2. Never put it in client code or a `NEXT_PUBLIC_` variable |
+| `SUPABASE_SERVICE_ROLE_KEY` | driver applications | Required for private application uploads/status lookups. Server-side only; never put it in client code or a `NEXT_PUBLIC_` variable |
 
 If the two Supabase variables are missing, the public homepage still works; login, booking and account pages show a "not configured" notice.
 
 ## 3. Run the SQL
-Open **SQL Editor** in Supabase and run, once, on a new project:
+Open **SQL Editor** in Supabase and run the migrations in timestamp order:
 
-`supabase/migrations/20260101000000_phase2_core.sql`
+- `supabase/migrations/20260101000000_phase2_core.sql`
+- `supabase/migrations/20261217000001_add_pending_assignment_enum.sql`
+- `supabase/migrations/20261217000002_corridor_guest_bookings.sql`
+- `supabase/migrations/20261219000001_driver_partner_applications.sql`
 
-It creates: `profiles`, `admin_settings`, `vehicle_categories` (seeded with Cars, Vans, SUVs, Mini buses, Luxury; no prices), `bookings`, `booking_status_history`, `notifications`, triggers, RPC functions, RLS policies and privileges.
+The application migration adds the `driver_applications` table, admin-only RLS access, the approval RPC, and a private `driver-application-files` Storage bucket. It does not change booking tables or booking logic. The application upload and status endpoints require the server-side service role key; all application documents are validated and uploaded by the server, and admin viewing links expire after one minute. Incomplete drafts and their uploaded files are cleaned up after 24 hours when a new application is started.
+
+Set `SUPABASE_SERVICE_ROLE_KEY` in the local server environment and Vercel project environment variables before using `/driver-register`. Never expose this key in browser code. Applicants receive a one-time private access code along with their application reference; they need both to check status at `/driver-status`, so they should save them securely. Admins review applications at `/admin/driver-applications`. File uploads accept JPG, PNG, and PDF for identity documents, JPG/PNG for photos, up to 3 MB per file.
 
 ## 4. Auth settings (Supabase Dashboard > Authentication)
 - **URL Configuration > Site URL**: your site URL (`http://localhost:3000` for local work).
@@ -64,10 +69,12 @@ Change with SQL, e.g. `update public.admin_settings set value = '24' where key =
 - `profiles.role` and `profiles.status` are not writable by users (column-level privileges). New users are always `customer`.
 - Invalid status transitions are rejected by a database trigger.
 - All inputs are validated with zod on the server; the database adds its own constraints and triggers.
-- The service-role key is not used anywhere in Phase 2.
+- Driver application data is readable only by active admins. Applicants can only retrieve their status when they provide both their reference and secret access code.
+- Driver application documents use a private Storage bucket without public read policies. The server role is used only by the application API, and admin file links are short-lived.
+- Approval is an explicit admin action. It reuses an existing driver by normalized phone number and a vehicle by registration number; it does not create duplicates for an already-known driver or vehicle.
 
 ## Not built yet (by design)
-Fares/pricing and maps (Phase 6), driver assignment and driver accounts (Phase 3), payments, email/WhatsApp delivery (only in-app notifications exist), admin editing of vehicle categories and settings (Phase 4).
+Fares/pricing and maps (Phase 6), driver accounts (Phase 3), payments, email/WhatsApp delivery (only in-app notifications exist), admin editing of vehicle categories and settings (Phase 4).
 
 ## Manual test checklist
 1. Register a customer; confirm email if enabled; log in; log out.
@@ -81,3 +88,5 @@ Fares/pricing and maps (Phase 6), driver assignment and driver accounts (Phase 3
 9. Admin: approve a booking; customer sees the status change and an in-app update.
 10. Admin: suspend a customer; they can no longer create bookings.
 11. As customer A, open customer B's booking URL: 404.
+12. Submit a driver application; verify it is pending and that the status page requires the reference and private access code.
+13. As an admin, open the application, view a document, move it to Under Verification, then approve it and confirm the existing fleet records are reused.
