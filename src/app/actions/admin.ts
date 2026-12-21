@@ -54,7 +54,6 @@ const assignBookingSchema = z.object({
   booking_id: z.string().uuid(),
   driver_id: z.string().uuid("Select a verified driver"),
   vehicle_id: z.string().uuid("Select a verified vehicle"),
-  confirm: z.boolean().default(true),
   note: z.string().trim().max(500).optional(),
 });
 
@@ -64,7 +63,6 @@ export async function assignBooking(_prev: ActionState, formData: FormData): Pro
     booking_id: formString(formData, "booking_id"),
     driver_id: formString(formData, "driver_id"),
     vehicle_id: formString(formData, "vehicle_id"),
-    confirm: formString(formData, "confirm") !== "false",
     note: formString(formData, "note"),
   });
   if (!parsed.success) {
@@ -76,20 +74,29 @@ export async function assignBooking(_prev: ActionState, formData: FormData): Pro
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_assign_booking", {
+  const { data: expirySetting, error: expiryError } = await supabase
+    .from("admin_settings")
+    .select("value")
+    .eq("key", "driver_offer_expiry_seconds")
+    .maybeSingle();
+  if (expiryError) return { ok: false, error: friendlyDbError(expiryError, "Could not load driver offer settings.") };
+  const expirySeconds = Number(expirySetting?.value ?? 120);
+  if (!Number.isInteger(expirySeconds) || expirySeconds < 15 || expirySeconds > 3600) {
+    return { ok: false, error: "Driver offer expiry must be configured between 15 and 3600 seconds." };
+  }
+
+  const { error } = await supabase.rpc("admin_create_driver_offer", {
     p_booking_id: parsed.data.booking_id,
     p_driver_id: parsed.data.driver_id,
     p_vehicle_id: parsed.data.vehicle_id,
-    p_confirm: parsed.data.confirm,
+    p_expires_at: new Date(Date.now() + expirySeconds * 1000).toISOString(),
     p_note: parsed.data.note || null,
   });
-  if (error) return { ok: false, error: friendlyDbError(error, "Could not assign driver and vehicle.") };
+  if (error) return { ok: false, error: friendlyDbError(error, "Could not offer this booking to the selected driver.") };
 
   revalidatePath("/admin", "layout");
-  return {
-    ok: true,
-    message: parsed.data.confirm ? "Driver and vehicle assigned and booking confirmed." : "Driver and vehicle assigned.",
-  };
+  revalidatePath("/driver");
+  return { ok: true, message: "Offer sent. The booking will be confirmed only after the driver accepts." };
 }
 
 const userStatusSchema = z.object({ user_id: z.string().uuid(), status: z.enum(["active", "suspended"]) });
@@ -268,6 +275,84 @@ export async function saveVehicleCategory(_prev: ActionState, formData: FormData
   revalidatePath("/admin/fleet");
   revalidatePath("/book");
   return { ok: true, message: "Vehicle category saved." };
+}
+
+const fareAmount = z
+  .string()
+  .trim()
+  .regex(/^\d{1,10}(?:\.\d{1,2})?$/, "Enter a non-negative amount with up to two decimals.")
+  .transform(Number)
+  .refine((value) => Number.isFinite(value) && value <= 9_999_999_999.99, "Amount is too high.");
+
+const fareSettingSchema = z.object({
+  vehicle_category_id: z.string().uuid(),
+  base_fare: fareAmount,
+  price_per_km: fareAmount,
+  minimum_fare: fareAmount,
+  additional_charges: fareAmount,
+  is_enabled: z.boolean(),
+});
+
+export async function saveFareSettings(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const admin = await requireAdmin("/admin/fares");
+  const parsed = fareSettingSchema.safeParse({
+    vehicle_category_id: formString(formData, "vehicle_category_id"),
+    base_fare: formString(formData, "base_fare"),
+    price_per_km: formString(formData, "price_per_km"),
+    minimum_fare: formString(formData, "minimum_fare"),
+    additional_charges: formString(formData, "additional_charges"),
+    is_enabled: formString(formData, "is_enabled") === "true",
+  });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: "Please enter valid non-negative fare amounts.",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("vehicle_category_fares").upsert(
+    { ...parsed.data, updated_by: admin.id },
+    { onConflict: "vehicle_category_id" },
+  );
+  if (error) return { ok: false, error: friendlyDbError(error, "Could not save fare settings.") };
+
+  revalidatePath("/admin/fares");
+  revalidatePath("/book");
+  return { ok: true, message: "Fare settings saved." };
+}
+
+const manualBookingQuoteSchema = z.object({
+  booking_id: z.string().uuid(),
+  estimated_fare: fareAmount,
+});
+
+export async function setManualBookingQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin("/admin/bookings");
+  const parsed = manualBookingQuoteSchema.safeParse({
+    booking_id: formString(formData, "booking_id"),
+    estimated_fare: formString(formData, "estimated_fare"),
+  });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: "Enter a valid manual fare in LKR.",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_manual_booking_quote", {
+    p_booking_id: parsed.data.booking_id,
+    p_estimated_fare: parsed.data.estimated_fare,
+  });
+  if (error) return { ok: false, error: friendlyDbError(error, "Could not save the manual quotation.") };
+
+  revalidatePath("/admin/bookings");
+  revalidatePath(`/admin/bookings/${parsed.data.booking_id}`);
+  revalidatePath(`/account/bookings/${parsed.data.booking_id}`);
+  return { ok: true, message: "Manual quotation saved." };
 }
 
 export async function saveDriver(_prev: ActionState, formData: FormData): Promise<ActionState> {

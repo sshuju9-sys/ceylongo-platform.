@@ -165,6 +165,10 @@ declare
 begin
   select (value #>> '{}')::numeric into lead_hours
     from public.admin_settings where key = 'min_lead_hours';
+
+
+
+  
   lead_hours := coalesce(lead_hours, 2);
 
   if new.pickup_at < now() + (lead_hours::float8 * interval '1 hour') then

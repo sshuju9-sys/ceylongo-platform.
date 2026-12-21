@@ -64,7 +64,7 @@ export default async function AdminBookingsPage({
   const rows = (data ?? []) as BookingWithCategory[];
 
   return (
-    <AppShell title="Bookings" subtitle="Review guest and customer requests, verify availability, and assign drivers & vehicles." wide>
+    <AppShell title="Bookings" subtitle="Review booking requests, monitor sequential driver offers, and intervene when needed." wide>
       <AdminNav active="bookings" />
       <form method="get" className="filter-bar">
         <input name="q" defaultValue={q} placeholder="Search ref, name, phone, pickup or destination" aria-label="Search bookings" />

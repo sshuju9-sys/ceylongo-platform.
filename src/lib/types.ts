@@ -1,3 +1,5 @@
+import type { FareSnapshot } from "@/lib/fare";
+
 export type UserRole = "customer" | "driver" | "admin";
 export type AccountStatus = "active" | "suspended";
 export type CustomerBookingType = "airport_pickup" | "airport_drop" | "local";
@@ -38,6 +40,18 @@ export interface VehicleCategory {
 
 export interface VehicleCategoryOption extends VehicleCategory {
   verified_vehicle_count: number;
+}
+
+export interface VehicleCategoryFare {
+  vehicle_category_id: string;
+  base_fare: number;
+  price_per_km: number;
+  minimum_fare: number;
+  additional_charges: number;
+  is_enabled: boolean;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ServiceLocation {
@@ -136,6 +150,10 @@ export interface Booking {
   special_instructions: string | null;
   status: BookingStatus;
   estimated_fare: number | null;
+  distance_meters?: number | null;
+  fare_breakdown?: FareSnapshot | null;
+  fare_currency?: "LKR" | null;
+  fare_quote_status?: "automatically_calculated" | "manual_quote_required" | "manual_quote_provided";
   cancelled_reason: string | null;
   created_at: string;
   updated_at: string;

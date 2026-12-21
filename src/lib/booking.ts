@@ -62,9 +62,9 @@ export type Tone = "info" | "warn" | "good" | "bad" | "muted";
 export const statusMeta: Record<BookingStatus, { label: string; labelTa: string; tone: Tone }> = {
   pending_assignment: { label: "Pending assignment", labelTa: "ஒதுக்கீட்டிற்காக காத்திருக்கிறது", tone: "warn" },
   submitted: { label: "Request submitted", labelTa: "கோரிக்கை சமர்ப்பிக்கப்பட்டது", tone: "info" },
-  awaiting_driver: { label: "Awaiting driver", labelTa: "சாரதிக்காக காத்திருக்கிறது", tone: "warn" },
+  awaiting_driver: { label: "Finding driver", labelTa: "சாரதி தேடப்படுகிறது", tone: "warn" },
   driver_assigned: { label: "Driver assigned", labelTa: "சாரதி ஒதுக்கப்பட்டுள்ளார்", tone: "info" },
-  driver_confirmed: { label: "Confirmed", labelTa: "உறுதிப்படுத்தப்பட்டது", tone: "good" },
+  driver_confirmed: { label: "Booking confirmed", labelTa: "முன்பதிவு உறுதிப்படுத்தப்பட்டது", tone: "good" },
   in_progress: { label: "Trip in progress", labelTa: "பயணம் நடைபெறுகிறது", tone: "good" },
   completed: { label: "Trip completed", labelTa: "பயணம் முடிந்தது", tone: "good" },
   cancelled: { label: "Cancelled", labelTa: "ரத்து செய்யப்பட்டது", tone: "bad" },

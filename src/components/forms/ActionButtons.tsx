@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cancelBooking } from "@/app/actions/booking";
 import { markNotificationsRead } from "@/app/actions/profile";
-import { assignBooking, setBookingStatus, setCustomerStatus } from "@/app/actions/admin";
+import { assignBooking, setBookingStatus, setCustomerStatus, setManualBookingQuote } from "@/app/actions/admin";
 import { Alert } from "@/components/ui/Alert";
 import { Field } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -93,9 +93,9 @@ export function AdminAssignBookingForm({
   const [driverId, setDriverId] = useState(currentDriverId ?? "");
   const [vehicleId, setVehicleId] = useState(currentVehicleId ?? "");
 
-  const isClosedStatus = ["completed", "cancelled", "rejected", "in_progress"].includes(currentStatus);
+  const isClosedStatus = ["completed", "cancelled", "rejected", "in_progress", "driver_confirmed"].includes(currentStatus);
   if (isClosedStatus) {
-    return <p className="muted-text">Driver and vehicle assignment is locked for {currentStatus} trips.</p>;
+    return <p className="muted-text">Driver offers are locked for {currentStatus} trips.</p>;
   }
 
   return (
@@ -158,17 +158,12 @@ export function AdminAssignBookingForm({
           </div>
 
           <Field label="Assignment note (optional)" name="note">
-            <input id="assign_note" name="note" maxLength={500} placeholder="e.g. Verified driver availability by phone" />
+            <input id="assign_note" name="note" maxLength={500} placeholder="Optional dispatch note" />
           </Field>
 
-          <div className="btn-row">
-            <button type="submit" name="confirm" value="true" className="btn btn-teal" disabled={pending}>
-              {pending ? "Assigning…" : "Assign & Confirm Booking"}
-            </button>
-            <button type="submit" name="confirm" value="false" className="btn btn-outline" disabled={pending}>
-              Assign Only (Awaiting Confirm)
-            </button>
-          </div>
+          <SubmitButton pending={pending} pendingText="Sending offer…" className="btn btn-teal">
+            Send offer to selected driver
+          </SubmitButton>
         </>
       )}
     </form>
@@ -238,6 +233,40 @@ export function CustomerStatusButton({ userId, status }: { userId: string; statu
         {target === "suspended" ? "Suspend" : "Reactivate"}
       </SubmitButton>
       {state.error && <span className="field-error">{state.error}</span>}
+    </form>
+  );
+}
+
+export function AdminManualFareForm({
+  bookingId,
+  estimatedFare,
+}: {
+  bookingId: string;
+  estimatedFare: number | null;
+}) {
+  const { state, pending, onSubmit } = useActionForm(setManualBookingQuote);
+  if (state.ok) return <Alert tone="success">{state.message}</Alert>;
+
+  return (
+    <form onSubmit={onSubmit} className="form-stack">
+      <input type="hidden" name="booking_id" value={bookingId} />
+      {state.error && <Alert tone="error">{state.error}</Alert>}
+      <p className="muted-text">Enter a one-time manual LKR quotation. Once saved, this quote is stored in the booking snapshot.</p>
+      <Field label="Manual fare (LKR)" name="estimated_fare" errors={state.fieldErrors?.estimated_fare}>
+        <input
+          id={`manual-fare-${bookingId}`}
+          name="estimated_fare"
+          type="number"
+          min="0"
+          max="9999999999.99"
+          step="0.01"
+          defaultValue={estimatedFare ?? ""}
+          required
+        />
+      </Field>
+      <SubmitButton pending={pending} pendingText="Saving quotation…" className="btn btn-teal">
+        Save manual quotation
+      </SubmitButton>
     </form>
   );
 }

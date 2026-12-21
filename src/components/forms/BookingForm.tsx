@@ -1,19 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createBooking, type GuestBookingConfirmation } from "@/app/actions/booking";
 import { Alert } from "@/components/ui/Alert";
 import { Field } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { VehicleIllustration } from "@/components/ui/VehicleIllustration";
+import { FareBreakdownDetails, formatLkr } from "@/components/ui/FareBreakdown";
 import { CorridorMap } from "@/components/maps/CorridorMap";
 import { LocationPicker } from "./LocationPicker";
 import { useActionForm } from "./useActionForm";
-import { customerBookingTypes, formatDateTime, toPickupIso } from "@/lib/booking";
-import type { Airport, CustomerBookingType, VehicleCategoryOption } from "@/lib/types";
+import { customerBookingTypes, formatDateTime, statusMeta, toPickupIso } from "@/lib/booking";
+import type { Airport, BookingStatus, CustomerBookingType, VehicleCategoryOption } from "@/lib/types";
 import type { LocationSearchResult } from "@/lib/locations/provider";
 import type { MapPoint } from "@/lib/maps/provider";
 import { guestBookingSchema } from "@/lib/validation";
+import type { FareBreakdown } from "@/lib/fare";
 
 export interface BookingDefaults {
   booking_type: CustomerBookingType;
@@ -25,6 +27,17 @@ export interface BookingDefaults {
   contact_name: string;
   contact_phone: string;
 }
+
+type CategoryFareQuote = FareBreakdown & {
+  vehicle_category_id: string;
+  vehicle_category_name: string;
+  quote_token: string;
+};
+
+type FareQuoteState =
+  | { status: "idle" | "loading" }
+  | { status: "manual"; message: string }
+  | { status: "quoted"; distanceMeters: number; quotes: CategoryFareQuote[] };
 
 const COPY = {
   en: {
@@ -48,14 +61,23 @@ const COPY = {
     submitBtn: "Submit booking request",
     submittingBtn: "Submitting request…",
     pendingNotice:
-      "Note: Submitting a request does NOT automatically confirm a vehicle. Our dispatch team verifies driver and vehicle availability and confirms your booking.",
+      "Submitting does not confirm the booking. Eligible drivers receive one offer at a time; the booking is confirmed only after the offered driver accepts.",
     verifiedFleet: "Verified fleet in category",
     onRequestFleet: "Availability verified on request",
     confirmedTitle: "Booking request submitted!",
     confirmedNote:
-      "Your request is saved with status Pending Assignment. A vehicle is not confirmed yet — our team will verify availability and contact you shortly.",
+      "Your request was saved. The status below reflects the current dispatch progress; it is not confirmed until the driver accepts.",
     trackBtn: "Track this booking",
     bookAnother: "Book another trip",
+    fareEstimate: "Estimated fare",
+    reviewTitle: "Review your journey",
+    refreshFare: "Refresh fare estimate",
+    confirmAutomatic: "I reviewed the journey details and confirm the displayed estimated fare.",
+    confirmManual: "I reviewed the journey details and understand that a manual quotation is required; no estimated fare is available yet.",
+    manualFare: "Manual quotation required",
+    selectForFare: "Select a vehicle category to see its fare breakdown.",
+    calculatingFare: "Calculating route distance and fare…",
+    automaticFareHelp: "Estimate based on the actual driving route. Your booking is confirmed only after the driver accepts.",
   },
   ta: {
     tripType: "1. பயண வகையைத் தேர்ந்தெடுக்கவும்",
@@ -78,14 +100,23 @@ const COPY = {
     submitBtn: "முன்பதிவு கோரிக்கையை அனுப்புக",
     submittingBtn: "அனுப்பப்படுகிறது…",
     pendingNotice:
-      "குறிப்பு: கோரிக்கையை அனுப்புவதால் வாகனம் தானாக உறுதி செய்யப்படாது. எங்கள் குழு சாரதி மற்றும் வாகன இருப்பை சரிபார்த்து உறுதி செய்யும்.",
+      "கோரிக்கையை அனுப்புவதால் முன்பதிவு உறுதியாகாது. தகுதியான சாரதிகளுக்கு ஒவ்வொருவராக கோரிக்கை அனுப்பப்படும்; சாரதி ஏற்ற பின்னரே முன்பதிவு உறுதியாகும்.",
     verifiedFleet: "சரிபார்க்கப்பட்ட வாகனங்கள் உள்ளன",
     onRequestFleet: "கோரிக்கைக்குப் பின் இருப்பு சரிபார்க்கப்படும்",
     confirmedTitle: "முன்பதிவு கோரிக்கை சமர்ப்பிக்கப்பட்டது!",
     confirmedNote:
-      "உங்கள் கோரிக்கை 'ஒதுக்கீட்டிற்காக காத்திருக்கிறது' நிலையில் பதிவு செய்யப்பட்டுள்ளது. வாகனம் இன்னும் உறுதி செய்யப்படவில்லை; எங்கள் குழு உங்களை விரைவில் தொடர்பு கொள்ளும்.",
+      "உங்கள் கோரிக்கை பதிவு செய்யப்பட்டது. கீழே உள்ள நிலை தற்போதைய ஒதுக்கீட்டு முன்னேற்றத்தைக் காட்டுகிறது; சாரதி ஏற்கும் வரை முன்பதிவு உறுதிப்படுத்தப்படாது.",
     trackBtn: "முன்பதிவைக் கண்காணிக்கவும்",
     bookAnother: "மற்றொரு பயணம் முன்பதிவு செய்க",
+    fareEstimate: "மதிப்பிடப்பட்ட கட்டணம்",
+    reviewTitle: "பயண விவரங்களைச் சரிபார்க்கவும்",
+    refreshFare: "கட்டண மதிப்பீட்டை மீண்டும் பெறுக",
+    confirmAutomatic: "பயண விவரங்களையும் காட்டப்பட்ட மதிப்பிடப்பட்ட கட்டணத்தையும் சரிபார்த்து உறுதிப்படுத்துகிறேன்.",
+    confirmManual: "பயண விவரங்களைச் சரிபார்த்தேன்; கைமுறை கட்டணக் கணிப்பு தேவை, இப்போது மதிப்பிடப்பட்ட கட்டணம் இல்லை என்பதைப் புரிந்துகொள்கிறேன்.",
+    manualFare: "கைமுறை கட்டணக் கணிப்பு தேவை",
+    selectForFare: "கட்டண விவரத்தைக் காண வாகன வகையைத் தேர்ந்தெடுக்கவும்.",
+    calculatingFare: "பாதைத் தூரம் மற்றும் கட்டணம் கணக்கிடப்படுகிறது…",
+    automaticFareHelp: "உண்மையான வாகனப் பாதையின் அடிப்படையிலான மதிப்பீடு. சாரதி ஏற்ற பின்னரே முன்பதிவு உறுதியாகும்.",
   },
 } as const;
 
@@ -119,9 +150,99 @@ export function BookingForm({
   const [time, setTime] = useState(defaults.time);
   const [contactName, setContactName] = useState(defaults.contact_name);
   const [contactPhone, setContactPhone] = useState(defaults.contact_phone);
+  const [fareQuote, setFareQuote] = useState<FareQuoteState>({ status: "idle" });
+  const [confirmedReviewKey, setConfirmedReviewKey] = useState("");
+  const [quoteRefreshKey, setQuoteRefreshKey] = useState(0);
 
   const selectedAirport = airports.find((a) => a.id === airportId) ?? defaultAirport;
   const errors = (key: string): string[] | undefined => clientErrors[key] ?? state.fieldErrors?.[key];
+  const selectedFare =
+    fareQuote.status === "quoted"
+      ? fareQuote.quotes.find((quote) => quote.vehicle_category_id === categoryId) ?? null
+      : null;
+  const selectedCategory = categories.find((category) => category.id === categoryId) ?? null;
+  const pickupName =
+    bookingType === "airport_pickup"
+      ? selectedAirport?.name_en ?? "Select an airport"
+      : pickupLocation?.name_en ?? "Select a pickup location";
+  const destinationName =
+    bookingType === "airport_drop"
+      ? selectedAirport?.name_en ?? "Select an airport"
+      : destLocation?.name_en ?? "Select a destination";
+  const reviewKey = JSON.stringify({
+    bookingType,
+    airportId,
+    pickupLocationId: pickupLocation?.id ?? null,
+    destinationLocationId: destLocation?.id ?? null,
+    date,
+    time,
+    passengers,
+    categoryId,
+    fareStatus: fareQuote.status,
+    fare: selectedFare?.finalFare ?? null,
+  });
+  const reviewConfirmed = confirmedReviewKey === reviewKey;
+
+  useEffect(() => {
+    let route: Record<string, string> | null = null;
+    if (bookingType === "airport_pickup" && airportId && destLocation?.id) {
+      route = { booking_type: bookingType, airport_id: airportId, destination_location_id: destLocation.id };
+    } else if (bookingType === "airport_drop" && pickupLocation?.id && airportId) {
+      route = { booking_type: bookingType, pickup_location_id: pickupLocation.id, airport_id: airportId };
+    } else if (bookingType === "local" && pickupLocation?.id && destLocation?.id) {
+      route = { booking_type: bookingType, pickup_location_id: pickupLocation.id, destination_location_id: destLocation.id };
+    }
+
+    if (!route) {
+      setFareQuote({ status: "idle" });
+      return;
+    }
+
+    const controller = new AbortController();
+    setFareQuote({ status: "loading" });
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/fares/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(route),
+          signal: controller.signal,
+        });
+        const result = await response.json() as {
+          status?: string;
+          message?: string;
+          distanceMeters?: number;
+          quotes?: CategoryFareQuote[];
+          error?: string;
+        };
+        if (
+          result.status === "quoted" &&
+          Array.isArray(result.quotes) &&
+          typeof result.distanceMeters === "number" &&
+          Number.isSafeInteger(result.distanceMeters)
+        ) {
+          setFareQuote({ status: "quoted", distanceMeters: result.distanceMeters, quotes: result.quotes });
+        } else {
+          setFareQuote({
+            status: "manual",
+            message: result.message ?? result.error ?? "Automatic route pricing is unavailable. A manual quotation is required.",
+          });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setFareQuote({
+            status: "manual",
+            message: "Automatic route pricing is unavailable. A manual quotation is required.",
+          });
+        }
+      }
+    }, 350);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [bookingType, airportId, pickupLocation?.id, destLocation?.id, quoteRefreshKey]);
 
   // Confirmation card after successful guest submission
   if (state.ok && state.data) {
@@ -149,9 +270,9 @@ export function BookingForm({
             </dd>
             <dt>{lang === "ta" ? "நிலை" : "Status"}</dt>
             <dd>
-              <span className="badge badge-warn">
-                {lang === "ta" ? "ஒதுக்கீட்டிற்காக காத்திருக்கிறது (Pending assignment)" : "Pending assignment (not yet confirmed)"}
-              </span>
+                  <span className={`badge ${conf.status === "driver_confirmed" ? "badge-good" : "badge-warn"}`}>
+                    {lang === "ta" ? statusMeta[conf.status].labelTa : statusMeta[conf.status].label}
+                  </span>
             </dd>
             <dt>{lang === "ta" ? "புறப்படும் இடம்" : "Pickup"}</dt>
             <dd>{conf.pickup_location}</dd>
@@ -165,6 +286,16 @@ export function BookingForm({
             <dd>{conf.passengers}</dd>
           </dl>
         </div>
+        <section className="fare-result">
+          <h2>{t.fareEstimate}</h2>
+          {conf.fare_breakdown.status === "automatically_calculated" ? (
+            <FareBreakdownDetails breakdown={conf.fare_breakdown} />
+          ) : conf.fare_breakdown.status === "manual_quote_provided" ? (
+            <p>{lang === "ta" ? "கைமுறை கட்டணக் கணிப்பு" : "Manual quotation"}: {formatLkr(conf.fare_breakdown.manualFare)}</p>
+          ) : (
+            <p>{t.manualFare}. {lang === "ta" ? "எங்கள் குழு உங்களைத் தொடர்புகொண்டு கட்டணத்தை உறுதி செய்யும்." : "Our team will contact you with a quotation; no distance or fare was estimated."}</p>
+          )}
+        </section>
 
         <div className="btn-row">
           <a href={`/track?ref=${encodeURIComponent(conf.reference)}`} className="btn btn-coral">
@@ -444,6 +575,10 @@ export function BookingForm({
           {categories.map((c) => {
             const tooSmall = passengers > c.max_passengers;
             const hasVerified = c.verified_vehicle_count > 0;
+            const categoryFare =
+              fareQuote.status === "quoted"
+                ? fareQuote.quotes.find((quote) => quote.vehicle_category_id === c.id)
+                : undefined;
             return (
               <label key={c.id} className={`cat-card ${categoryId === c.id ? "selected" : ""} ${tooSmall ? "disabled" : ""}`}>
                 <input
@@ -463,6 +598,10 @@ export function BookingForm({
                 <span className={`veh-avail ${hasVerified ? "verified" : "unverified"}`}>
                   {hasVerified ? `${t.verifiedFleet} (${c.verified_vehicle_count})` : t.onRequestFleet}
                 </span>
+                {fareQuote.status === "quoted" && (
+                  <strong className="fare-card-price">{categoryFare ? formatLkr(categoryFare.finalFare) : t.manualFare}</strong>
+                )}
+                {fareQuote.status === "manual" && <strong className="fare-card-price">{t.manualFare}</strong>}
                 {tooSmall && <small className="cat-warn">Too small for {passengers} passengers</small>}
               </label>
             );
@@ -473,6 +612,58 @@ export function BookingForm({
             {errors("vehicle_category_id")![0]}
           </p>
         )}
+        <section className="fare-estimate" aria-live="polite">
+          <div className="panel-head">
+            <h2>{t.reviewTitle}</h2>
+            {fareQuote.status === "quoted" && selectedFare && <strong className="fare-estimate-total">{formatLkr(selectedFare.finalFare)}</strong>}
+          </div>
+          <dl className="detail-grid">
+            <dt>{lang === "ta" ? "புறப்படும் இடம்" : "Pickup"}</dt>
+            <dd>{pickupName}</dd>
+            <dt>{lang === "ta" ? "சேருமிடம்" : "Destination"}</dt>
+            <dd>{destinationName}</dd>
+            <dt>{lang === "ta" ? "பயணத் திகதி மற்றும் நேரம்" : "Travel date & time"}</dt>
+            <dd>{date || "—"} {time || ""} (Sri Lanka time)</dd>
+            <dt>{lang === "ta" ? "பயணிகள்" : "Passengers"}</dt>
+            <dd>{passengers}</dd>
+            <dt>{lang === "ta" ? "வாகன வகை" : "Vehicle category"}</dt>
+            <dd>{selectedCategory?.name ?? "Select a vehicle category"}</dd>
+          </dl>
+          <h3>{t.fareEstimate}</h3>
+          {fareQuote.status === "loading" && <p className="muted-text">{t.calculatingFare}</p>}
+          {fareQuote.status === "idle" && <p className="muted-text">{t.selectForFare}</p>}
+          {fareQuote.status === "manual" && (
+            <p className="fare-manual-notice"><strong>{t.manualFare}.</strong> {fareQuote.message}</p>
+          )}
+          {fareQuote.status === "quoted" && selectedFare && (
+            <>
+              <p className="muted-text">{t.automaticFareHelp}</p>
+              <FareBreakdownDetails breakdown={selectedFare} />
+            </>
+          )}
+          {fareQuote.status === "quoted" && !selectedFare && (
+            <p className="fare-manual-notice">{t.manualFare}. A manual quotation is required for this category.</p>
+          )}
+          {fareQuote.status !== "idle" && fareQuote.status !== "loading" && (
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setQuoteRefreshKey((key) => key + 1)}>
+              {t.refreshFare}
+            </button>
+          )}
+        </section>
+        <input type="hidden" name="fare_quote_token" value={selectedFare?.quote_token ?? ""} />
+        <label className="fare-confirm-check">
+          <input
+            type="checkbox"
+            name="fare_confirmed"
+            value="true"
+            checked={reviewConfirmed}
+            required
+            onChange={(event) => setConfirmedReviewKey(event.target.checked ? reviewKey : "")}
+          />
+          <span>
+            {fareQuote.status === "quoted" && selectedFare ? t.confirmAutomatic : t.confirmManual}
+          </span>
+        </label>
       </fieldset>
 
       {/* 5. Contact Details (No login required) */}
@@ -511,7 +702,7 @@ export function BookingForm({
       <Alert tone="info">{t.pendingNotice}</Alert>
 
       <div className="btn-row form-actions">
-        <SubmitButton pending={pending} pendingText={t.submittingBtn} className="btn btn-coral btn-lg">
+        <SubmitButton pending={pending} pendingText={t.submittingBtn} className="btn btn-coral btn-lg" disabled={fareQuote.status === "loading"}>
           {t.submitBtn}
         </SubmitButton>
       </div>

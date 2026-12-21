@@ -295,6 +295,8 @@ p { margin: 0; }
 .fare-estimate { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--ivory); }
 .fare-estimate h2, .fare-result h2 { font-size: 1.2rem; }
 .fare-estimate-total { color: var(--teal-deep); font-size: 1.2rem; }
+.fare-confirm-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; line-height: 1.5; }
+.fare-confirm-check input { width: 1.15rem; height: 1.15rem; margin-top: .2rem; flex: 0 0 auto; accent-color: var(--teal-deep); }
 .fare-manual-notice { color: #6d5200; }
 .fare-breakdown { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 18px; align-items: baseline; font-size: .92rem; }
 .fare-breakdown dt { color: var(--muted); }
@@ -326,6 +328,12 @@ a.stat:hover { border-color: var(--teal); }
 .note-list li.unread { border-left-color: var(--coral); background: #fff4f1; }
 .note-list small { color: var(--muted); }
 .cancel-box { display: grid; gap: 12px; }
+.driver-nav { overflow-x: auto; }
+.driver-nav a { white-space: nowrap; }
+.driver-stats .stat strong { font-family: var(--font-sans); font-size: .98rem; line-height: 1.4; overflow-wrap: anywhere; }
+.driver-panel { scroll-margin-top: 20px; }
+.driver-control-row, .driver-action-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.driver-action-preview { padding-top: 4px; }
 
 /* Badges + tracking */
 .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: .76rem; font-weight: 800; white-space: nowrap; }
@@ -351,6 +359,12 @@ a.stat:hover { border-color: var(--teal); }
   .review dt, .detail-grid dt { margin-top: 8px; }
   .booking-form { padding: 20px; }
   .subnav .subnav-cta { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .driver-nav { flex-wrap: nowrap; margin-inline: -4px; padding: 4px; }
+  .driver-panel { padding: 20px; }
+  .driver-control-row, .driver-action-preview { align-items: stretch; }
+  .driver-action-preview .btn, .driver-control-row .btn { flex: 1 1 100%; }
 }
 
 /* Admin tables */

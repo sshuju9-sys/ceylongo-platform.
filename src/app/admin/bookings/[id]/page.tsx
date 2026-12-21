@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { AppShell } from "@/components/site/AppShell";
 import { AdminNav } from "@/components/site/Nav";
+import { Alert } from "@/components/ui/Alert";
 import {
   AdminAssignBookingForm,
+  AdminManualFareForm,
   AdminBookingStatusForm,
   type VerifiedDriverOption,
   type VerifiedVehicleOption,
@@ -12,6 +14,7 @@ import {
 import { CorridorMap } from "@/components/maps/CorridorMap";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tracking } from "@/components/ui/Tracking";
+import { FareBreakdownDetails, ManualFareQuoteDetails, formatLkr } from "@/components/ui/FareBreakdown";
 import { createClient } from "@/lib/supabase/server";
 import { bookingTypeLabels, formatDateTime, statusMeta } from "@/lib/booking";
 import type { BookingWithCategory, Driver, StatusHistoryRow, Vehicle } from "@/lib/types";
@@ -40,7 +43,14 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
   const windowStart = new Date(new Date(booking.pickup_at).getTime() - 3 * 3_600_000).toISOString();
   const windowEnd = new Date(new Date(booking.pickup_at).getTime() + 3 * 3_600_000).toISOString();
 
-  const [{ data: historyRows }, { data: customer }, { data: driverRows }, { data: vehicleRows }, { data: conflictRows }] = await Promise.all([
+  const [
+    { data: historyRows },
+    { data: customer },
+    { data: driverRows, error: driversError },
+    { data: vehicleRows, error: vehiclesError },
+    { data: conflictRows },
+    { data: availabilityRows, error: availabilityError },
+  ] = await Promise.all([
     supabase
       .from("booking_status_history")
       .select("id, from_status, to_status, note, created_at")
@@ -63,6 +73,10 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
       .in("status", ["driver_assigned", "driver_confirmed", "in_progress"])
       .gte("pickup_at", windowStart)
       .lte("pickup_at", windowEnd),
+    supabase
+      .from("driver_availability")
+      .select("driver_id, is_online, current_vehicle_id, available_from, available_until")
+      .eq("is_online", true),
   ]);
 
   const history = (historyRows ?? []) as StatusHistoryRow[];
@@ -73,7 +87,53 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
     assigned_vehicle_id: string | null;
   }>;
 
-  const driverOptions: VerifiedDriverOption[] = ((driverRows ?? []) as Driver[]).map((d) => ({
+  const driversWithAccounts = (driverRows ?? []) as (Driver & { user_id: string | null })[];
+  const driverUserIds = driversWithAccounts.flatMap((driver) => driver.user_id ? [driver.user_id] : []);
+  const profileResult = driverUserIds.length
+    ? await supabase.from("profiles").select("id, role, status").in("id", driverUserIds)
+    : { data: [], error: null };
+  if (driversError || vehiclesError || availabilityError || profileResult.error) {
+    return (
+      <AppShell title={`Booking ${booking.reference}`} subtitle={`${booking.pickup_location} → ${booking.destination}`} wide>
+        <AdminNav active="bookings" />
+        <Alert tone="error">Could not verify current driver accounts and availability. Please retry before offering this booking.</Alert>
+      </AppShell>
+    );
+  }
+
+  const activeDriverProfiles = new Set(
+    (profileResult.data ?? [])
+      .filter((profile) => profile.role === "driver" && profile.status === "active")
+      .map((profile) => profile.id),
+  );
+  const currentAvailability = new Map(
+    (availabilityRows ?? [])
+      .filter((row) =>
+        row.is_online
+        && (!row.available_from || Date.parse(row.available_from) <= Date.now())
+        && (!row.available_until || Date.parse(row.available_until) >= Date.now()),
+      )
+      .map((row) => [row.driver_id, row]),
+  );
+  const eligibleDrivers = driversWithAccounts.filter((driver) => {
+    if (!driver.user_id || !activeDriverProfiles.has(driver.user_id)) return false;
+    const availability = currentAvailability.get(driver.id);
+    if (!availability?.current_vehicle_id) return false;
+    return ((vehicleRows ?? []) as Vehicle[]).some((vehicle) =>
+      vehicle.id === availability.current_vehicle_id
+      && vehicle.vehicle_category_id === booking.vehicle_category_id
+      && vehicle.seat_capacity >= booking.passengers
+      && (vehicle.assigned_driver_id === null || vehicle.assigned_driver_id === driver.id),
+    );
+  });
+  const eligibleVehicleIds = new Set(
+    eligibleDrivers.flatMap((driver) => {
+      const vehicleId = currentAvailability.get(driver.id)?.current_vehicle_id;
+      return vehicleId ? [vehicleId] : [];
+    }),
+  );
+
+  const driverOptions: VerifiedDriverOption[] = eligibleDrivers.map((d) => ({
     id: d.id,
     full_name: d.full_name,
     phone: d.phone,
@@ -81,8 +141,9 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
     busyRef: conflicts.find((c) => c.assigned_driver_id === d.id)?.reference ?? null,
   }));
 
-  const vehicleOptions: VerifiedVehicleOption[] = ((vehicleRows ?? []) as (Vehicle & { vehicle_categories?: { name: string } | null })[]).map(
-    (v) => ({
+  const vehicleOptions: VerifiedVehicleOption[] = ((vehicleRows ?? []) as (Vehicle & { vehicle_categories?: { name: string } | null })[])
+    .filter((vehicle) => eligibleVehicleIds.has(vehicle.id))
+    .map((v) => ({
       id: v.id,
       registration_number: v.registration_number,
       make_model: v.make_model,
@@ -90,8 +151,7 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
       assigned_driver_id: v.assigned_driver_id,
       category_name: v.vehicle_categories?.name ?? "—",
       busyRef: conflicts.find((c) => c.assigned_vehicle_id === v.id)?.reference ?? null,
-    })
-  );
+    }));
 
   return (
     <AppShell title={`Booking ${booking.reference}`} subtitle={`${booking.pickup_location} → ${booking.destination}`} wide>
@@ -109,9 +169,9 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
       </section>
 
       <section className="panel">
-        <h2>Assign Verified Driver &amp; Vehicle</h2>
+        <h2>Offer to Verified Driver &amp; Vehicle</h2>
         <p className="muted-text">
-          Only verified, active drivers and vehicles can be assigned. Conflicting assignments within ±3 hours are blocked automatically.
+          One offer is sent at a time to an available, verified driver with a matching verified vehicle. Offers expire after the configured response window; the booking is not confirmed until the driver accepts.
         </p>
         <AdminAssignBookingForm
           bookingId={booking.id}
@@ -145,6 +205,14 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
             <dd>{booking.passengers}</dd>
             <dt>Vehicle type</dt>
             <dd>{booking.vehicle_categories?.name ?? "—"}</dd>
+            <dt>Estimated fare</dt>
+            <dd>
+              {booking.fare_breakdown?.status === "automatically_calculated"
+                ? formatLkr(booking.fare_breakdown.finalFare)
+                : booking.estimated_fare === null
+                  ? "Manual quotation required"
+                  : formatLkr(Number(booking.estimated_fare))}
+            </dd>
             <dt>Assigned driver</dt>
             <dd>{booking.drivers ? `${booking.drivers.full_name} (${booking.drivers.phone})` : "Not assigned yet"}</dd>
             <dt>Assigned vehicle</dt>
@@ -192,6 +260,27 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
           />
         </div>
       </section>
+
+      {booking.fare_breakdown?.status === "automatically_calculated" && (
+        <section className="panel fare-result">
+          <h2>Fare snapshot</h2>
+          <FareBreakdownDetails breakdown={booking.fare_breakdown} />
+        </section>
+      )}
+
+      {booking.fare_quote_status === "manual_quote_required" && (
+        <section className="panel">
+          <h2>Manual quotation</h2>
+          <AdminManualFareForm bookingId={booking.id} estimatedFare={booking.estimated_fare} />
+        </section>
+      )}
+
+      {booking.fare_breakdown?.status === "manual_quote_provided" && (
+        <section className="panel fare-result">
+          <h2>Manual fare snapshot</h2>
+          <ManualFareQuoteDetails breakdown={booking.fare_breakdown} />
+        </section>
+      )}
 
       <section className="panel">
         <h2>Status History</h2>

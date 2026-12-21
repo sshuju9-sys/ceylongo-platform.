@@ -7,6 +7,7 @@ import { CancelBookingForm } from "@/components/forms/ActionButtons";
 import { Alert } from "@/components/ui/Alert";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tracking } from "@/components/ui/Tracking";
+import { FareBreakdownDetails, ManualFareQuoteDetails, formatLkr } from "@/components/ui/FareBreakdown";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { bookingTypeLabels, describeCancellation, formatDateTime, statusMeta } from "@/lib/booking";
@@ -92,11 +93,31 @@ export default async function BookingDetailPage({
             </>
           )}
           <dt>Fare</dt>
-          <dd>{booking.estimated_fare === null ? "To be confirmed by our team" : `LKR ${Number(booking.estimated_fare).toLocaleString("en-LK")}`}</dd>
+          <dd>
+            {booking.fare_breakdown?.status === "automatically_calculated"
+              ? formatLkr(booking.fare_breakdown.finalFare)
+              : booking.estimated_fare === null
+                ? "Manual quotation required"
+                : formatLkr(Number(booking.estimated_fare))}
+          </dd>
           <dt>Booked on</dt>
           <dd>{formatDateTime(booking.created_at)}</dd>
         </dl>
       </section>
+
+      {booking.fare_breakdown?.status === "automatically_calculated" && (
+        <section className="panel fare-result">
+          <h2>Fare breakdown</h2>
+          <FareBreakdownDetails breakdown={booking.fare_breakdown} />
+        </section>
+      )}
+
+      {booking.fare_breakdown?.status === "manual_quote_provided" && (
+        <section className="panel fare-result">
+          <h2>Manual quotation</h2>
+          <ManualFareQuoteDetails breakdown={booking.fare_breakdown} />
+        </section>
+      )}
 
       {history.length > 0 && (
         <section className="panel">

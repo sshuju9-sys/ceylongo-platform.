@@ -13,7 +13,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = safeNext(sp.next, "/admin");
   const user = await getCurrentUser();
   if (user) {
-    redirect(user.profile?.role === "admin" ? next : "/account");
+    if (user.profile?.role === "admin" && user.profile.status === "active") redirect(next);
+    redirect(user.profile?.role === "driver" && user.profile.status === "active" ? "/driver" : "/account");
   }
 
   return (
@@ -25,6 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <LoginForm next={next} />
       <p className="auth-links">
         <a href="/forgot-password">Forgot your password?</a>
+        <a href="/driver/login">Driver partner? Sign in to the portal →</a>
         <a href="/book">Book a ride as a guest →</a>
       </p>
     </AuthPage>

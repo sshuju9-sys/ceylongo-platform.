@@ -33,6 +33,15 @@ export async function requireAdmin(nextPath = "/admin"): Promise<AppUser> {
   return user;
 }
 
+/** Driver portal pages require an active driver profile. */
+export async function requireDriver(nextPath = "/driver"): Promise<AppUser> {
+  const user = await requireUser(nextPath);
+  if (user.profile?.role !== "driver" || user.profile.status !== "active") {
+    redirect(user.profile?.role === "admin" && user.profile.status === "active" ? "/admin" : "/account");
+  }
+  return user;
+}
+
 export function headerUser(user: AppUser | null) {
   if (!user) return null;
   return {

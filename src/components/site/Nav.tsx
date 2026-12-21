@@ -14,7 +14,7 @@ export function AccountNav({ active }: { active: "trips" | "profile" }) {
   );
 }
 
-export function AdminNav({ active }: { active: "overview" | "bookings" | "locations" | "fleet" | "customers" | "applications" }) {
+export function AdminNav({ active }: { active: "overview" | "bookings" | "locations" | "fleet" | "fares" | "customers" | "applications" }) {
   return (
     <nav className="subnav" aria-label="Admin">
       <a href="/admin" className={active === "overview" ? "active" : ""}>
@@ -28,6 +28,9 @@ export function AdminNav({ active }: { active: "overview" | "bookings" | "locati
       </a>
       <a href="/admin/fleet" className={active === "fleet" ? "active" : ""}>
         Fleet &amp; Settings
+      </a>
+      <a href="/admin/fares" className={active === "fares" ? "active" : ""}>
+        Fare settings
       </a>
       <a href="/admin/driver-applications" className={active === "applications" ? "active" : ""}>
         Driver applications
